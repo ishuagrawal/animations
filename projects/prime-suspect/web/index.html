@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRIME SUSPECT</title>
+<style>
+  @font-face { font-family: "Bangers"; src: url("/node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Anton"; src: url("/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Permanent Marker"; src: url("/node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Mono"; src: url("/node_modules/@fontsource/space-mono/files/space-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Mono"; font-weight: bold; src: url("/node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff2") format("woff2"); }
+  html, body { margin: 0; background: #05030f; color: #ccd; font: 13px system-ui, sans-serif; }
+  #wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
+  #film { width: min(96vw, 160vh); aspect-ratio: 16/9; background: #000; }
+  #bar { display: flex; gap: 10px; align-items: center; width: min(96vw, 160vh); }
+  #seek { flex: 1; }
+  button { background: #1d1646; color: #fff; border: 1px solid #4b3db0; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+  body.capture #bar { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="film"></canvas>
+  <div id="bar">
+    <button id="play">play</button>
+    <input id="seek" type="range" min="0" value="0">
+    <span id="info"></span>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
