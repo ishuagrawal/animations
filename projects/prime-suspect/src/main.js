@@ -23,12 +23,24 @@ async function boot() {
     .map(f => document.fonts.load(f.includes('px') ? f : `100px ${f}`)));
   const { SHOTS } = await import('./shots/index.js');
   const press = new Press(renderer, W, H, overlay);
-  const cache = new Map();
+  // only the shot on screen is kept; the others are rebuilt deterministically when needed
+  let live = null;
+  const free = scene => scene.traverse(o => {
+    o.geometry?.dispose();
+    for (const m of [].concat(o.material || [])) {
+      for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture) u.value.dispose();
+      m.dispose();
+    }
+    if (o.isInstancedMesh) o.dispose();
+  });
 
   function renderFrame(f) {
     const s = shotAtFrame(f);
-    if (!cache.has(s.id)) cache.set(s.id, SHOTS[s.id]());
-    const inst = cache.get(s.id);
+    if (live?.id !== s.id) {
+      if (live) free(live.inst.scene);
+      live = { id: s.id, inst: SHOTS[s.id]() };
+    }
+    const inst = live.inst;
     const t = (f - s.start) / FPS;
     G.uTime.value = f / FPS;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -42,10 +54,10 @@ async function boot() {
 
   window.renderFrame = renderFrame;
   window.TOTAL_FRAMES = TOTAL_FRAMES;
-  window.grab = async (f, name, type = 'image/png') => {
+  // frames go back over the DevTools protocol: posting them from the page fills Chrome's blob store
+  window.grab = f => {
     renderFrame(f);
-    const blob = await new Promise(res => canvas.toBlob(res, type, .96));
-    await fetch('/frame?name=' + encodeURIComponent(name), { method: 'POST', body: blob });
+    return canvas.toDataURL('image/png');
   };
   window.gpu = () => {
     const gl = renderer.getContext();

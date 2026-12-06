@@ -262,7 +262,7 @@ function standing() {
       look(camera, [sh[0], 44 - c.u * 5, 17 + sh[1]], [0, 0, -4.6], .05 - c.u * .08);
       sfx(c.g, t - .2, 'clink', 1560, 320, { size: 90, dur: .35, plate: false, fill: '#ffffff' });
       stamp(c.g, t - .42, ['RSA-2048', 'STILL STANDING'], 960, 168, { size: 98, rot: -.05 });
-      caption(c.g, t - 1.05, 'NO PROOF OF A BREAK EVER APPEARED.', 960, 920, { align: 'center', size: 56 });
+      caption(c.g, t - 1.05, 'NOBODY HAS SHOWN A BREAK.', 960, 920, { align: 'center', size: 56 });
       return { focus: 46, range: 18, mis: 9, bloom: .55, bloomTh: .92, ca: .016 + slam * .06, shake: [sh[2] * 16, sh[0] * 10], vig: .62 };
     },
   };
@@ -291,7 +291,7 @@ function lattice(scene, ni, nj, nk, thick = .13, bright = 1.5) {
       edges.push({ p: [mid.x, mid.y, mid.z], s: [thick, len, thick], r: [e.x, e.y, e.z], c: hex });
     }
   }
-  const nodeMesh = instanced(new THREE.OctahedronGeometry(.78, 1), neon('#ffffff', bright, { fog: .8 }), nodes);
+  const nodeMesh = instanced(new THREE.OctahedronGeometry(.78, 3), neon('#ffffff', bright, { fog: .8 }), nodes);
   const edgeMesh = instanced(boxGeo(1, 1, 1), neon('#ffffff', .62, { fog: .9 }), edges);
   scene.add(nodeMesh, edgeMesh);
   return {
@@ -582,12 +582,12 @@ function beacon() {
     return b;
   });
   const perch = new THREE.Group(); scene.add(perch);
-  block(perch, [22, 70, 14], '#0a0a26', [-17, -31, 22]);
-  light(perch, [22, .25, .3], '#19e6ff', [-17, 4.1, 29.2], null, 1.6);
-  block(perch, [.5, 12, .5], '#0a0a26', [-26, 10, 20]);
-  light(perch, [.7, .7, .7], '#ff2547', [-26, 16.2, 20], null, 2.4);
-  const hero = new Clawd({ glowLift: '#000000' }).addTo(scene);
-  hero.skin.uniforms.uColor.value.set('#4a1c30');
+  block(perch, [22, 70, 14], '#0a0a26', [-16, -25.5, 22]);
+  light(perch, [22, .25, .3], '#19e6ff', [-16, 9.6, 29.2], null, 1.6);
+  block(perch, [.5, 12, .5], '#0a0a26', [-25, 15.5, 20]);
+  light(perch, [.7, .7, .7], '#ff2547', [-25, 21.7, 20], null, 2.4);
+  const hero = new Clawd({ glowLift: '#1c0806' }).addTo(scene);
+  hero.skin.uniforms.uColor.value.set('#b05444');
   return {
     scene, camera,
     frame(t, c) {
@@ -604,11 +604,11 @@ function beacon() {
       beam.material.uniforms.uFade.value = on;
       others.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.3 + i * 3) * .35; });
       hero.reset();
-      hero.root.position.set(-15, 4, 24);
+      hero.root.position.set(-11, 9.5, 24);
       hero.root.rotation.y = Math.PI - .5;
       hero.torso.rotation.x = -.18;
       hero.breathe(c.tt, 1);
-      hero.flow.set(-1.3, .35, .4); hero.flutter = 1.25;
+      hero.flow.set(-1.3, .05, -.7); hero.flutter = 1.1;
       hero.update(c.tt);
       const k = ease.inOut(clamp(c.u));
       look(camera, [lerp(-6, -2, k), lerp(5, 8, k), lerp(70, 60, k)], [lerp(0, 3, k), lerp(42, 53, k), -100], lerp(.04, -.015, k), 48);

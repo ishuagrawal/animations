@@ -247,7 +247,7 @@ void main() {
 
 export const POST_DEFAULTS = {
   focus: 40, range: 40, mis: 9, ca: .012, bloom: .85, bloomTh: .78, anam: 0, exposure: 1, sat: 1.12, contrast: 1.06,
-  lift: [.012, .004, .035], half: .22, grain: .05, vig: .5, glitch: 0, speed: 0, speedC: [.5, .5], speedCol: '#ffffff',
+  lift: [.012, .004, .035], half: .22, grain: .042, vig: .5, glitch: 0, speed: 0, speedC: [.5, .5], speedCol: '#ffffff',
   zoom: 0, paint: 0, impact: 0, impA: '#05030f', impB: '#ff1f5a', impC: '#ffffff', invert: 0, flash: 0, flashCol: '#ffffff',
   black: 0, shake: [0, 0], smear: 0, smearDir: [1, 0], overCA: 2.2, ink: .9, inkCol: '#07041a', rim: 1, rimW: 5,
 };

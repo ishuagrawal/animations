@@ -42,7 +42,7 @@ if (opt('frames')) {
 fs.mkdirSync(outDir, { recursive: true });
 
 // an ephemeral port, so renders never collide with each other or with the preview server on 4112
-const server = await startServer(0, (name, buf) => fs.writeFileSync(path.join(outDir, path.basename(name)), buf));
+const server = await startServer(0);
 const PORT = server.address().port;
 const launch = () => puppeteer.launch({
   executablePath: CHROME, headless: true, protocolTimeout: 600000,
@@ -55,27 +55,37 @@ const n = Math.min(workers, jobs.length);
 // contiguous slices so each worker builds as few sets as possible
 const slices = Array.from({ length: n }, (_, i) => jobs.slice(Math.floor(i * jobs.length / n), Math.floor((i + 1) * jobs.length / n)));
 let failed = false;
-await Promise.all(slices.map(async (slice, w) => {
+async function openPage(report) {
   const browser = await launch();
-  try {
-    const page = await browser.newPage();
-    page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log('[page]', m.text().slice(0, 1500)); });
-    page.on('pageerror', e => console.log('[page error]', e.message));
-    await page.goto(`http://localhost:${PORT}/web/index.html?capture`, { waitUntil: 'load' });
-    await page.waitForFunction('window.ready || window.bootError', { timeout: 120000 });
-    const err = await page.evaluate(() => window.bootError);
-    if (err) throw new Error(err);
-    if (w === 0) console.log('GPU:', await page.evaluate(() => window.gpu()));
-    for (const j of slice) {
-      await page.evaluate((f, name) => window.grab(f, name), j.f, j.name);
-      done++;
-      if (done % 100 === 0) console.log(`${done}/${jobs.length}  ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
+  const page = await browser.newPage();
+  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) console.log('[page]', m.text().slice(0, 1500)); });
+  page.on('pageerror', e => console.log('[page error]', e.message));
+  await page.goto(`http://localhost:${PORT}/web/index.html?capture`, { waitUntil: 'load' });
+  await page.waitForFunction('window.ready || window.bootError', { timeout: 120000 });
+  const err = await page.evaluate(() => window.bootError);
+  if (err) { await browser.close(); throw new Error(err); }
+  if (report) console.log('GPU:', await page.evaluate(() => window.gpu()));
+  return { browser, page };
+}
+await Promise.all(slices.map(async (slice, w) => {
+  let i = 0, session = null, strikes = 0;
+  while (i < slice.length) {
+    try {
+      session ||= await openPage(w === 0 && i === 0);
+      // headless Chrome's tab dies after a few hundred full-size readbacks, so retire each one early;
+      // frames are pure functions of their number, so a new browser carries on seamlessly
+      for (let n = 0; n < 100 && i < slice.length; n++) {
+        const url = await session.page.evaluate(f => window.grab(f), slice[i].f);
+        fs.writeFileSync(path.join(outDir, slice[i].name), Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+        i++; done++; strikes = 0;
+        if (done % 200 === 0) console.log(`${done}/${jobs.length}  ${((Date.now() - t0) / done).toFixed(0)} ms/frame`);
+      }
+    } catch (e) {
+      console.error(`worker ${w} at frame ${slice[i]?.f}: ${e.message}`);
+      if (++strikes > 2) { failed = true; break; }
     }
-  } catch (e) {
-    failed = true;
-    console.error(e.message);
-  } finally {
-    await browser.close();
+    await session?.browser.close().catch(() => {});
+    session = null;
   }
 }));
 server.close();
@@ -86,7 +96,7 @@ if (video) {
   const audio = path.join(OUT, 'audio.wav');
   const a = fs.existsSync(audio) ? ['-ss', String(video.from / FPS), '-i', audio] : [];
   const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', path.join(outDir, 'f%05d.png'), ...a,
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     ...(a.length ? ['-c:a', 'aac', '-b:a', '256k', '-shortest'] : []), video.path], { stdio: 'inherit' });
   if (r.status) process.exit(r.status);
   console.log('wrote', video.path);

@@ -39,7 +39,7 @@ function rockets() {
   const { scene, camera } = stage(42);
   sky(scene, { top: '#0c0432', mid: '#2e0e66', low: '#a82c78', cloud: '#e04c94', stars: .5, clouds: .85 });
   const town = city({ seed: 808, half: 300, cell: 38, baseY: -200, hMin: 50, hMax: 165, signs: 100, billboards: 14, lit: .42,
-    palette: ['#ff2bb0', '#ffb23c', '#19e6ff', '#ff5a7a'], wall: '#1c0c46' });
+    palette: ['#ff2bb0', '#ffb23c', '#19e6ff', '#ff5a7a'], wall: '#1c0c46', clear: (x, z) => z > -90 ? 130 : null });
   const world = new THREE.Group(); scene.add(world);     // scrolls past to sell the speed
   world.add(town);
   const r = rng(125);
@@ -396,7 +396,7 @@ function august() {
       const k = ease.inOut(invLerp(0, SLAM, t));
       look(camera, [lerp(-17, 6, k) + sh[0], lerp(9, 11, k) + sh[1], lerp(27, 41, k) - invLerp(SLAM, 3.5, t) * 5], [lerp(-11, 7, k), lerp(7, 8.6, k), 0], lerp(-.09, .035, k));
       sfx(c.g, t - SLAM, 'KA-CHUNK!', 640, 300, { size: 160, back: '#12b890', dur: .75 });
-      typeTag(c.g, t - .15, 'VEEAM  //  SERVICE PROVIDER CONSOLE', 86, 76, { size: 32, color: '#b8ffd8' });
+      typeTag(c.g, t - .15, 'VEEAM VSPC  //  CVE-2026-58072 + 58073', 86, 76, { size: 32, color: '#b8ffd8' });
       caption(c.g, t - .4, 'PATCHED IN AUGUST.', 90, 830, { size: 66 });
       caption(c.g, t - 1.1, 'EXPLOITED NOW.', 150, 940, { size: 72, fill: '#ff2f52', color: '#ffffff', shadow: '#0a0618', shadow2: '#ffe94a' });
       return { focus: camera.position.distanceTo(hero.root.position), range: 18, mis: 10, bloom: .8, bloomTh: .86, ca: .02 + slam * .07, glitch: !done && Math.floor(t * 8) % 5 === 0 ? .22 : 0,
@@ -433,14 +433,16 @@ function billboard() {
   }
   tube(scene, [[-40, 0, -6], [-22, -2.2, -6], [-6, .5, -6]], .08, toon('#2a1c58'));
   for (let i = 0; i < 6; i++) put(scene, planeGeo(2.4, 3.2), toon(i % 2 ? '#4a1c68' : '#1c4a68', { side: THREE.DoubleSide }), [-34 + i * 4.4, -3 + Math.abs(i - 3) * .35, -6], [0, 0, Math.sin(i) * .1]);
-  block(scene, [34, 3, 10], '#0b0722', [-20, -13.5, 6]);
+  block(scene, [34, 3, 10], '#0b0722', [-20, -9.5, 6]);
+  light(scene, [34, .18, .2], '#8a5bff', [-20, -8, 11.1], null, 1.4);
   // two people on the near roof, watching
-  const folk = new THREE.Group(); folk.position.set(-19, -12, 6); scene.add(folk);
+  const folk = new THREE.Group(); folk.position.set(-20, -8, 7); folk.scale.setScalar(1.55); scene.add(folk);
+  put(scene, planeGeo(20, 14), glow('#3ac8e8', .55), [-18, -3.5, 3]);
   const person = (x, h, col) => {
     const p = new THREE.Group(); p.position.x = x; folk.add(p);
-    put(p, new THREE.CapsuleGeometry(.75, h * .45, 4, 10), toon(col, { rim: 1.4 }), [0, h * .56, 0]);
-    put(p, new THREE.SphereGeometry(.56, 14, 10), toon(col, { rim: 1.4 }), [0, h * .98, 0]);
-    for (const s of [-.36, .36]) block(p, [.4, h * .34, .4], '#0a0820', [s, h * .17, 0]);
+    put(p, new THREE.CapsuleGeometry(.75, h * .45, 4, 10), toon(col, { rim: 1.4, mask: 1 }), [0, h * .56, 0]);
+    put(p, new THREE.SphereGeometry(.56, 14, 10), toon(col, { rim: 1.4, mask: 1 }), [0, h * .98, 0]);
+    for (const s of [-.36, .36]) block(p, [.4, h * .34, .4], '#0a0820', [s, h * .17, 0], null, { mask: 1 });
     return p;
   };
   person(0, 5.2, '#18102c'); const kid = person(2.4, 3.9, '#1a1838');
@@ -496,8 +498,8 @@ function coda() {
     clear: (x, z) => (Math.abs(x) < 46 && z > -58 && z < 60) ? 130 : null });
   scene.add(town);
   ledge(scene);
-  const hero = new Clawd({ glowLift: '#16060a' }).addTo(scene);
-  hero.root.scale.setScalar(.82);
+  const hero = new Clawd({ glowLift: '#2c1004' }).addTo(scene);
+  hero.root.scale.setScalar(.94);
   const dust = motes(400, [40, 28, 40], ['#19e6ff', '#ff2bb0', '#ffd23c', '#ffffff'], .2, 99);
   scene.add(dust);
   return {

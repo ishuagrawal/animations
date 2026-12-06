@@ -79,7 +79,7 @@ export function rumorTexture(variant) {
     { bg: '#ff1f4f', ink: '#fff6f0', alt: '#0a0618', lines: ['AI BROKE', 'RSA-2048?!'] },
     { bg: '#ffe23c', ink: '#0a0618', alt: '#ff1fb4', lines: ['IS YOUR', 'BANK OPEN?'] },
     { bg: '#12e0ff', ink: '#0a0618', alt: '#ffffff', lines: ['ENCRYPTION', 'IS DEAD??'] },
-    { bg: '#0a0618', ink: '#ff2bb0', alt: '#19e6ff', lines: ['“I’VE HEARD', 'THIS…”'] },
+    { bg: '#0a0618', ink: '#ff2bb0', alt: '#19e6ff', lines: ['SOMEONE', 'SAYS…'] },
     { bg: '#7a2bff', ink: '#ffffff', alt: '#ffe23c', lines: ['WHICH', 'LAB?!'] },
     { bg: '#0a0618', ink: '#ffe23c', alt: '#ff2547', lines: ['NO PROOF', 'POSTED'] },
   ];
@@ -134,8 +134,12 @@ export function wantedTexture() {
 }
 
 export function terminalTexture(title, rows, o = {}) {
-  const { color = '#a8f6ff', bg = '#0a6d8f', big = null } = o;
-  return canvasTex(1024, 640, (g, W, H) => {
+  const { big = null } = o;
+  return canvasTex(1024, 640, (g, W, H) => paintTerminal(g, W, H, title, rows, big));
+}
+
+export function paintTerminal(g, W, H, title, rows, big = null, color = '#a8f6ff', bg = '#0a6d8f') {
+    g.save();
     const gr = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * .65);
     gr.addColorStop(0, bg); gr.addColorStop(1, '#042338');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -149,7 +153,7 @@ export function terminalTexture(title, rows, o = {}) {
       g.fillStyle = '#06354a'; g.fillText(big, W / 2 + 10, H / 2 + 50);
       g.fillStyle = '#eaffff'; g.shadowColor = color; g.shadowBlur = 40; g.fillText(big, W / 2, H / 2 + 40);
     }
-  });
+    g.restore();
 }
 
 export function digitRows(n, len, seed) {

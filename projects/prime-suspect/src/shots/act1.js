@@ -53,8 +53,8 @@ function rooftop() {
     m.rotation.order = 'YXZ'; m.rotation.set(-.62, yaw, 0);
     return m;
   });
-  const hero = new Clawd({ glowLift: '#14040c' }).addTo(scene);
-  hero.root.scale.setScalar(.82);
+  const hero = new Clawd({ glowLift: '#240a0c' }).addTo(scene);
+  hero.root.scale.setScalar(1.12);
   const dust = motes(500, [40, 30, 40], ['#19e6ff', '#ff2bb0', '#ffd23c', '#ffffff'], .22, 9);
   dust.position.y = -4;
   scene.add(dust);
@@ -85,9 +85,9 @@ function rooftop() {
       hero.flutter = 1.25;
       hero.update(c.tt);
       const sh = shake(t, .09, 1.4, 4);
-      look(camera, [lerp(2.4, .4, k) + sh[0], lerp(33, 25, k), lerp(21, 15.5, k)], [lerp(-.8, 0, k), lerp(-17, -20, k), lerp(-17, -19, k)], lerp(-.12, .015, k));
-      typeTag(c.g, t - .35, 'NOV 28, 2026  //  23:47', 84, 78, { size: 34 });
-      caption(c.g, t - 1.55, 'ONE POST. NO PROOF.', 84, 900, { size: 62, rot: -.02 });
+      look(camera, [lerp(2.6, .4, k) + sh[0], lerp(33, 24, k), lerp(23, 18, k)], [lerp(-.8, 0, k), lerp(-15, -17, k), lerp(-17, -19, k)], lerp(-.12, .015, k));
+      typeTag(c.g, t - .35, 'LATE NOVEMBER 2026', 84, 78, { size: 34 });
+      caption(c.g, t - 1.35, 'A RUMOUR. NO PROOF.', 84, 900, { size: 66, rot: -.02 });
       return {
         focus: 32, range: 90, mis: 6.5, bloom: 1.05, bloomTh: .74, vig: .66, ca: .016, rimW: 6,
         black: 1 - smooth(0, .45, t), zoom: smooth(c.dur - .22, c.dur, t) * .9, speedC: [.5, .45],
@@ -148,7 +148,8 @@ function rumor() {
         b.mat.uniforms.uInt.value = 1.08 + clamp(1 - age * 5) * 1.2;
       });
       hero.reset();
-      hero.root.position.set(-9, 6.7, 3);
+      hero.root.position.set(-13.2, 6.7, 1);
+      hero.root.scale.setScalar(.72);
       hero.root.rotation.y = Math.PI + .5;
       const flinch = spring(t - .02, 2.4, 6);
       hero.squash(1 - .12 * Math.max(0, 1 - flinch));
@@ -293,7 +294,7 @@ function dive() {
   const wall = new THREE.Group();
   wall.rotation.set(-.2, -.42, -.34, 'YXZ');
   wall.rotation.order = 'YXZ'; wall.rotation.set(-.24, -.4, -.3);
-  const bbMat = screen(wantedTexture(), { intensity: .98, scan: .12, fog: 0 });
+  const bbMat = screen(wantedTexture(), { intensity: .96, scan: .1, fog: 0 });
   put(wall, new THREE.PlaneGeometry(150, 75, 1, 1), bbMat, [0, 0, 0]);
   block(wall, [158, 83, 5], '#120b34', [0, 0, -3]);
   for (let i = 0; i < 60; i++) {
@@ -309,12 +310,12 @@ function dive() {
   town.position.z = -30;
   scene.add(town);
   const hero = new Clawd({ glowLift: '#000000' }).addTo(scene);
-  hero.root.scale.setScalar(1.35);
-  const cast = put(wall, planeGeo(26, 20), custom(/* glsl */`
+  hero.root.scale.setScalar(1.5);
+  const cast = put(wall, planeGeo(20, 15), custom(/* glsl */`
     void main() {
       vec2 p = vUv * 2.0 - 1.0;
       float a = 1.0 - smoothstep(.15, 1.0, length(p));
-      if (benday(a * .85, 9.0, .5) < .5) discard;
+      if (benday(a * .55, 9.0, .5) < .5) discard;
       oColor = vec4(.07, .02, .2, 0.0); writeND(vW, normalize(vN));
     }`, {}), [0, 0, .25]);
   // datamosh shards torn off the picture along the fall
@@ -326,7 +327,7 @@ function dive() {
   const shardMesh = instanced(planeGeo(1, 1), neon('#ffffff', 1.25, { side: THREE.DoubleSide, fog: 0 }), shards.map(s => ({ p: [0, 0, 0], s: [0, 0, 0], c: s.c })));
   scene.add(shardMesh);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
-  const path = t => [keys(t, [[0, -44], [1.3, -12, ease.out], [2.4, 4, ease.inOut], [3.5, 34, ease.in]]), keys(t, [[0, 24], [1.3, 6, ease.out], [2.4, -1], [3.5, -26, ease.in]]), keys(t, [[0, 44], [1.3, 30], [2.4, 32], [3.5, 40]])];
+  const path = t => [keys(t, [[0, -52], [.9, -27, ease.out], [2.5, 17, u => u * .6 + ease.inOut(u) * .4], [3.5, 52, ease.in]]), keys(t, [[0, 36], [.9, 17, ease.out], [2.5, -7, u => u], [3.5, -36, ease.in]]), keys(t, [[0, 46], [.9, 32], [2.5, 34], [3.5, 46]])];
   return {
     scene, camera,
     frame(t, c) {
@@ -361,9 +362,9 @@ function dive() {
       cast.position.z = .25; cast.position.x += 7; cast.position.y -= 3;
       const k = clamp(c.u);
       const sh = shake(t, .35, 6, 9);
-      look(camera, [lerp(-4, 14, ease.inOut(k)) + sh[0], lerp(8, -4, k) + sh[1], lerp(152, 108, ease.out(k))], [lerp(2, 12, k), lerp(2, -3, k), 0], lerp(.07, -.11, ease.inOut(k)));
+      look(camera, [lerp(-2, 9, ease.inOut(k)) + sh[0], lerp(7, -2, k) + sh[1], lerp(150, 116, ease.out(k))], [lerp(4, 9, k), lerp(2, -3, k), 0], lerp(.07, -.11, ease.inOut(k)));
       caption(c.g, t - .45, ['THE INTERNET', 'PICKED A SUSPECT.'], 90, 760, { size: 70, out: 3.4 });
-      return { focus: camera.position.distanceTo(hero.root.position), range: 30, mis: 12, bloom: .8, ca: .022 + late * .05, glitch: late * .9 + (t > 1.28 && t < 1.42 ? .45 : 0),
+      return { focus: camera.position.distanceTo(hero.root.position), range: 46, mis: 6.5, bloom: .75, ca: .012 + late * .05, glitch: late * .9 + (t > 1.28 && t < 1.42 ? .45 : 0),
         zoom: clamp(1 - t * 4) * .9, speed: .18, speedC: [.55, .5], flash: (t > 1.28 && t < 1.33) ? .5 : 0, flashCol: '#ff1f6a' };
     },
   };

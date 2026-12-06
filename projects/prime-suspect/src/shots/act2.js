@@ -2,7 +2,7 @@
 import { block, boxGeo, chain, cylGeo, light, look, planeGeo, put, rbox, stage, THREE, tube } from './common.js';
 import { Clawd } from '../chars/clawd.js';
 import { glowSprite, instanced, motes } from '../sets/city.js';
-import { canvasTex, digitRows, labelTexture, numberStone, terminalTexture } from '../sets/art.js';
+import { canvasTex, digitRows, labelTexture, numberStone, paintTerminal, terminalTexture } from '../sets/art.js';
 import { custom, glow, neon, screen, setLight, toon, wetFloor } from '../gfx/materials.js';
 import { bigText, burst, caption, rays, sfx, splatter, typeTag, FONT, font } from '../gfx/overlay.js';
 import { clamp, ease, invLerp, keys, lerp, rng, shake, smooth, spring, TAU, wobble } from '../core/util.js';
@@ -47,7 +47,8 @@ function den() {
   block(scene, [90, 2.2, 3], dark, [0, 56, -40]);
   tube(scene, [[-60, 50, -30], [-20, 44, -40], [10, 52, -44], [60, 46, -30]], 1.0, toon('#241a58'));
   // the big screen and speaker stacks either side
-  const term = terminalTexture('number field sieve', digitRows(15, 64, 896), { big: 'RSA-896' });
+  const rows = digitRows(40, 64, 896);
+  const term = terminalTexture('number field sieve', rows.slice(0, 15), { big: 'RSA-896' });
   put(scene, planeGeo(24, 15), screen(term, { intensity: 1.05, scan: .2, fog: 0 }), [0, 11.4, -46]);
   block(scene, [26, 17, 1.4], dark, [0, 11.4, -47]);
   for (const side of [-1, 1]) {
@@ -102,8 +103,10 @@ function den() {
       hero.face({ glint: turn, tilt: .38 * turn, open: .82 });
       hero.flow.set(-.5, -.7, .3); hero.flutter = .5;
       hero.update(tt);
+      const scroll = Math.floor(tt * 12) % 25;
+      term.userData.repaint((g, w, h) => paintTerminal(g, w, h, 'number field sieve', rows.slice(scroll, scroll + 15), 'RSA-896'));
       const k = ease.inOut(clamp(c.u));
-      look(camera, [lerp(5, 1.2, k), lerp(17, 13.5, k), lerp(40, 25, k)], [lerp(-1, 0, k), lerp(13, 11, k), -40], lerp(-.045, 0, k));
+      look(camera, [lerp(6, .8, k), lerp(17.5, 12, k), lerp(40, 17, k)], [lerp(-1, 0, k), lerp(13, 10, k), -40], lerp(-.05, 0, k));
       typeTag(c.g, t - .35, 'SEPTEMBER 2026', 86, 76, { size: 32 });
       caption(c.g, t - .8, 'ONE LOCK DID OPEN. CLAWD HELPED.', 1830, 930, { align: 'right', size: 54 });
       return { focus: 58, range: 24, mis: 11, bloom: 1.05, vig: .68, ca: .02, glitch: clamp(1 - t * 5) * .6 };

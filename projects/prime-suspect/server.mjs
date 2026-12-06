@@ -1,4 +1,4 @@
-// Static server for the film. Serves this project folder; the renderer POSTs frames back to it.
+// Static server for the film (preview player and headless renderer).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,18 +11,9 @@ const MIME = {
   '.wav': 'audio/wav', '.mp4': 'video/mp4',
 };
 
-export function startServer(port = 4112, onFrame = null) {
+export function startServer(port = 4112) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
-    if (req.method === 'POST' && url.pathname === '/frame' && onFrame) {
-      const chunks = [];
-      req.on('data', c => chunks.push(c));
-      req.on('end', () => {
-        onFrame(url.searchParams.get('name'), Buffer.concat(chunks));
-        res.end('ok');
-      });
-      return;
-    }
     let p = decodeURIComponent(url.pathname);
     if (p === '/') p = '/web/index.html';
     const file = path.join(ROOT, p);
