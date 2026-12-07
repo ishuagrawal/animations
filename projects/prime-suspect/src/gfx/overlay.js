@@ -1,4 +1,4 @@
-// Hand-lettered 2D layer: display type, stamps, bursts, splatter and interface chips.
+// Hand-lettered 2D layer: display type, bursts, splatter and interface chips.
 // All coordinates are in 1920x1080.
 import { clamp, ease, invLerp, rng, spring, TAU } from '../core/util.js';
 
@@ -29,34 +29,6 @@ export function bigText(g, text, x, y, o = {}) {
   g.save();
   g.globalCompositeOperation = 'source-atop';
   g.restore();
-  g.restore();
-}
-
-// Rubber stamp that slams down and shudders.
-export function stamp(g, t, lines, x, y, o = {}) {
-  const { size = 110, color = '#ff2547', rot = -.12, bg = 'rgba(8,4,20,.82)' } = o;
-  if (t < 0) return;
-  const k = invLerp(0, .11, t);
-  const sc = 1 + (1 - ease.in(k)) * 2.2 + (k >= 1 ? Math.exp(-(t - .11) * 14) * Math.sin((t - .11) * 60) * .05 : 0);
-  g.save();
-  g.translate(x, y); g.rotate(rot); g.scale(sc, sc); g.globalAlpha = clamp(k * 1.6);
-  font(g, size, FONT.heavy);
-  g.letterSpacing = '3px';
-  const arr = Array.isArray(lines) ? lines : [lines];
-  const w = Math.max(...arr.map(s => g.measureText(s).width)) + size * .7;
-  const h = arr.length * size * 1.12 + size * .4;
-  g.fillStyle = bg; g.fillRect(-w / 2, -h / 2, w, h);
-  g.strokeStyle = color; g.lineWidth = size * .11; g.strokeRect(-w / 2, -h / 2, w, h);
-  g.lineWidth = size * .03; g.strokeRect(-w / 2 + size * .15, -h / 2 + size * .15, w - size * .3, h - size * .3);
-  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
-  arr.forEach((s, i) => g.fillText(s, 0, (i - (arr.length - 1) / 2) * size * 1.1 + size * .05));
-  // worn ink
-  const r = rng(7);
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 380; i++) {
-    g.globalAlpha = r.range(.3, .9);
-    g.beginPath(); g.arc(r.range(-w / 2, w / 2), r.range(-h / 2, h / 2), r.range(.6, size * .028), 0, TAU); g.fill();
-  }
   g.restore();
 }
 
@@ -104,22 +76,6 @@ export function rays(g, x, y, r0, r1, n, seed, color, width = 5) {
     g.lineTo(x + ca * a1 + sa * w, y + sa * a1 - ca * w);
     g.closePath(); g.fill();
   }
-  g.restore();
-}
-
-// Small technical tag typed out character by character.
-export function typeTag(g, t, text, x, y, o = {}) {
-  const { size = 30, color = '#7ef9ff', cps = 48, bg = 'rgba(6,3,22,.78)', align = 'left' } = o;
-  if (t < 0) return;
-  const n = Math.min(text.length, Math.floor(t * cps));
-  g.save();
-  font(g, size, FONT.mono, 'bold');
-  const w = g.measureText(text).width + 36;
-  const ax = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-  g.fillStyle = bg; g.fillRect(ax, y, w * ease.out(invLerp(0, .15, t)), size * 1.75);
-  g.fillStyle = color; g.fillRect(ax, y, 6, size * 1.75);
-  g.textBaseline = 'middle'; g.textAlign = 'left';
-  g.fillText(text.slice(0, n) + (n < text.length || Math.floor(t * 4) % 2 ? '▌' : ''), ax + 20, y + size * .92);
   g.restore();
 }
 

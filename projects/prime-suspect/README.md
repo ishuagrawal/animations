@@ -1,21 +1,21 @@
-![A mountain-sized whale of light breaches a moonlit sea of clouds, with a tiny Clawd on its brow](preview.png)
+![Two Clawds drive a gold key and a cyan key into a lock with two keyholes, below a caged little star](preview.png)
 
-# Prime Suspect
+# Two Keys
 
-The internet says an AI cracked RSA-2048, and Clawd is the prime suspect. A 106-second neon comic-book night through
-what really happened with encryption and live security holes, as of December 6, 2026.
+A cipher serpent steals Pip, the little star that keeps the city lit, and locks Pip behind RSA-896. A 98-second neon
+comic-book chase in which Clawd goes to get Pip back, and needs two primes to do it.
 
 ## Model
 
 - **Model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) in Claude Code.
-- **Equivalent API cost:** about $23 for both cuts (session token usage × current API pricing).
+- **Equivalent API cost:** about $31 for all three cuts (session token usage × current API pricing).
 
 ## Generate the video
 
 Prerequisites: macOS with a GPU, Google Chrome (set `CHROME` to use another path), Node ≥ 22 and `ffmpeg`, plus
-GarageBand with its Apple Loops (Hip Hop and Chillwave packs) and iMovie, whose loops and sound effects make up the
-soundtrack. Fonts, Three.js and the headless driver come from `npm install`; the picture is generated entirely from
-the source.
+GarageBand with its Apple Loops (Hip Hop, Electro House, Chillwave, Disco Funk and Drummer packs) and iMovie, whose
+loops and sound effects make up the soundtrack. Fonts, Three.js and the headless driver come from `npm install`; the
+picture is generated entirely from the source.
 
 ```bash
 cd projects/prime-suspect

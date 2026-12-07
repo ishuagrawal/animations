@@ -1,38 +1,41 @@
 // Master clock shared by the picture (browser) and the soundtrack (node).
-// 96 BPM at 24 fps: one beat is exactly 15 frames, so every cut lands on the grid.
+// 120 BPM at 24 fps: one beat is exactly 12 frames, so every cut lands on the grid.
 export const FPS = 24;
-export const BPM = 96;
-export const FPB = 15;            // frames per beat
+export const BPM = 120;
+export const FPB = 12;            // frames per beat
 export const W = 1920;
 export const H = 1080;
 
-// [id, length in beats] - one continuous night, each place visible from the one before
+// [id, length in beats] - one story: a thief takes the little star, and Clawd goes to get it back.
+// Every shot happens because of the one before it.
 const SHOTS = [
-  ['overlook', 10],   // the whole city; far off, the great lock and the lattice
-  ['rumor', 6],       // every screen turns red, from the horizon to us
+  // the theft
+  ['rooftop', 12],    // Clawd and Pip above the city; far off, the vault tower
+  ['shadow', 6],      // something crosses the moon
+  ['snatch', 9],      // the serpent takes Pip
+  ['blackout', 8],    // the light leaves with Pip, toward the tower
   ['eyes', 3],
-  ['title', 3],
-  ['dive', 8],        // leap: down past the WANTED screen, into the chasm
-  ['falls', 12],      // the Data Falls
-  ['leviathan', 13],  // up through the clouds: a whale of light carries us there
-  ['arrive', 4],      // the RSA-896 monolith
+  ['title', 4],
+  // the chase
+  ['leap', 6],
+  ['canyon', 15],     // down the Data Falls after the thief
+  ['grab', 9],        // almost
+  ['fling', 4],
+  ['whale', 11],      // caught by the leviathan, carried to the tower
+  // the siege
+  ['coil', 10],       // Pip is locked behind RSA-896: two keyholes
+  ['strike', 7],      // one fist is not enough
+  ['lash', 8],        // two keyholes need two keys
   ['swarm', 11],      // subagents
-  ['impact', 3],
-  ['split', 6],       // p and q - and through the gap, the big one
-  ['colossus', 6],
-  ['tink', 5],
-  ['rewind', 7],      // /rewind, then everyone at once
-  ['standing', 4],
-  ['lattice', 7],     // the new lock
-  ['thinking', 11],   // extended thinking finds a hairline
-  ['sealed', 5],      // the thing not named
-  ['beacon', 6],      // go post-quantum
-  ['fork', 4],        // three alarms, three agents
-  ['rockets', 7],
-  ['impostor', 7],
-  ['vault', 6],
-  ['merge', 4],       // results come home
-  ['finale', 12],
+  ['battle', 11],
+  ['found', 8],       // p and q
+  ['run', 8],
+  ['turn', 6],        // together
+  // the rescue
+  ['shatter', 8],
+  ['catch', 10],
+  ['dawn', 9],
+  ['home', 14],
 ];
 
 let beat = 0;

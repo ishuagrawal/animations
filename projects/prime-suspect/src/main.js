@@ -43,6 +43,8 @@ async function boot() {
     const inst = live.inst;
     const t = (f - s.start) / FPS;
     G.uTime.value = f / FPS;
+    G.uOut.value.set(0, 0, -1000, -2000);     // every shot starts with the lights on, at night
+    G.uDawn.value = 0;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
     g.globalAlpha = 1;
