@@ -29,6 +29,63 @@ export const G = {
   uFogLowH: { value: 80 },
 };
 
+// planar reflection shared by wet floors; the press renders it before the main pass
+export const MIRROR = { tex: { value: null }, mat: { value: new THREE.Matrix4() } };
+
+// Rain-slick surface that mirrors the real scene, smeared and rippled.
+export function mirrorFloor(o = {}) {
+  const { base = '#0c0a24', tint = '#ffffff', strength = 1, rough = 1, lanes = 0, laneColor = '#8a7ab8', curb = 0, tiles = 0 } = o;
+  const m = custom(/* glsl */`
+    uniform sampler2D uRefl; uniform mat4 uReflMat; uniform vec3 uBase, uTint, uLane;
+    uniform float uStr, uRough, uLanes, uCurb, uTiles;
+    void main() {
+      vec2 q = vW.xz;
+      float n = vnoise(q * .45) * .6 + vnoise(q * 1.9) * .4;
+      float puddle = smoothstep(.36, .6, vnoise(q * .075 + 4.0) * .8 + vnoise(q * .27) * .25);
+      vec4 pr = uReflMat * vec4(vW, 1.0);
+      vec2 uv = pr.xy / pr.w;
+      vec2 rip = vec2(vnoise(q * vec2(.9, 3.2) + uTime * .7) - .5, vnoise(q * vec2(1.3, 2.4) - uTime * .9) - .5);
+      uv += rip * vec2(.006, .02) * uRough * (1.25 - puddle);
+      vec3 acc = vec3(0.0); float ws = 0.0;
+      float spread = mix(.0105, .0022, puddle) * uRough;
+      for (int i = -5; i <= 5; i++) {
+        float w = 1.0 - abs(float(i)) / 6.0;
+        float jit = (h21(gl_FragCoord.xy + float(i)) - .5) * .6;
+        acc += texture(uRefl, uv + vec2((h21(vec2(float(i), 3.0)) - .5) * .002, (float(i) + jit) * spread)).rgb * w;
+        ws += w;
+      }
+      vec3 refl = acc / ws;
+      vec3 V = normalize(cameraPosition - vW);
+      float fres = .35 + .65 * pow(1.0 - max(V.y, 0.0), 3.0);
+      vec3 c = uBase * (.65 + .7 * n);
+      if (uLanes > 0.0) {
+        float lane = step(abs(fract(q.y / uLanes) - .5), .016) * step(.42, fract(q.x / 9.0));
+        float edge = step(abs(abs(q.y) - uLanes * 1.5), .22);
+        c = mix(c, uLane, max(lane, edge) * (.75 - .3 * puddle));
+      }
+      if (uCurb > 0.0 && q.y < -uCurb) {
+        vec2 t = abs(fract(q / 2.4) - .5);
+        c = c * 1.5 + .015;
+        c *= 1.0 - smoothstep(.46, .49, max(t.x, t.y)) * .55;
+        c += vec3(.1, .09, .18) * step(abs(q.y + uCurb), .35);
+      }
+      if (uTiles > 0.0) {
+        vec2 t = abs(fract(q / uTiles) - .5);
+        c *= 1.0 - smoothstep(.47, .495, max(t.x, t.y)) * .5;
+      }
+      c = shadeToon(c, vec3(0.0, 1.0, 0.0), vW, .6, 0.0);
+      c += refl * uTint * uStr * fres * (.38 + .72 * puddle);
+      c *= 1.0 - .22 * smoothstep(.74, .8, vnoise(q * 1.3));
+      oColor = vec4(fogged(c, vW, 1.0), 0.0);
+      writeND(vW, vec3(0.0, 1.0, 0.0));
+    }`, {
+    uRefl: MIRROR.tex, uReflMat: MIRROR.mat, uBase: { value: col(base) }, uTint: { value: col(tint) }, uLane: { value: col(laneColor) },
+    uStr: { value: strength }, uRough: { value: rough }, uLanes: { value: lanes }, uCurb: { value: curb }, uTiles: { value: tiles },
+  });
+  m.userData.keepTextures = true;
+  return m;
+}
+
 export function setLight(o = {}) {
   const d = {
     key: '#fff2e8', keyDir: [-.4, .7, .6], shade: '#2a1d66', amb: '#0a0820',

@@ -1,37 +1,38 @@
 // Master clock shared by the picture (browser) and the soundtrack (node).
-// 120 BPM at 24 fps: one beat is exactly 12 frames, so every cut lands on the grid.
+// 96 BPM at 24 fps: one beat is exactly 15 frames, so every cut lands on the grid.
 export const FPS = 24;
-export const BPM = 120;
-export const FPB = 12;            // frames per beat
+export const BPM = 96;
+export const FPB = 15;            // frames per beat
 export const W = 1920;
 export const H = 1080;
 
-// [id, length in beats]
+// [id, length in beats] - one continuous night, each place visible from the one before
 const SHOTS = [
-  ['rooftop', 6],     // high angle over the neon canyon
-  ['rumor', 4],       // every screen screams it
-  ['eyes', 3],        // extreme close-up
-  ['title', 3],       // impact title
-  ['dive', 7],        // past the WANTED billboard
-  ['run', 4],         // flat cyan side run on data lines
-  ['land', 3],        // ground level skid
-  ['den', 5],         // hideout wide
-  ['arm', 6],         // factor-fork clamps on
-  ['leap', 6],        // flare-orb leap
-  ['impact', 2],      // impact frames
-  ['split', 7],       // RSA-896 becomes p and q
-  ['colossus', 6],    // tilt up to RSA-2048
-  ['tink', 5],        // strike, bounce
-  ['standing', 4],    // deadpan + stamp
-  ['lattice', 6],     // the new lock
-  ['galactic', 8],    // crack runs out to a galaxy
-  ['sealed', 6],      // the thing not named
-  ['beacon', 4],      // go post-quantum
-  ['rockets', 8],     // WP Rocket
-  ['impostor', 8],    // TeamCity
-  ['august', 7],      // Veeam
-  ['billboard', 8],   // patch tonight
-  ['coda', 10],       // back on the ledge
+  ['overlook', 10],   // the whole city; far off, the great lock and the lattice
+  ['rumor', 6],       // every screen turns red, from the horizon to us
+  ['eyes', 3],
+  ['title', 3],
+  ['dive', 8],        // leap: down past the WANTED screen
+  ['street', 11],     // ...into the undercity under the arches
+  ['ride', 9],        // up and out across the cyan rooftops
+  ['arrive', 4],      // the RSA-896 monolith
+  ['swarm', 11],      // subagents
+  ['impact', 3],
+  ['split', 6],       // p and q - and through the gap, the big one
+  ['colossus', 6],
+  ['tink', 5],
+  ['rewind', 7],      // /rewind, then everyone at once
+  ['standing', 4],
+  ['lattice', 7],     // the new lock
+  ['thinking', 11],   // extended thinking finds a hairline
+  ['sealed', 5],      // the thing not named
+  ['beacon', 6],      // go post-quantum
+  ['fork', 4],        // three alarms, three agents
+  ['rockets', 7],
+  ['impostor', 7],
+  ['vault', 6],
+  ['merge', 4],       // results come home
+  ['finale', 12],
 ];
 
 let beat = 0;
