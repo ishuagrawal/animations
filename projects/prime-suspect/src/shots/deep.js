@@ -1,6 +1,6 @@
 // Act 3: the new lock (a lattice cathedral), extended thinking finding a way in, the thing
 // that was not named, and the warning over the city.
-import { THREE, block, chain, light, look, planeGeo, put, rbox, stage } from './common.js';
+import { THREE, block, light, look, planeGeo, put, rbox, stage } from './common.js';
 import { Clawd } from '../chars/clawd.js';
 import { glowSprite, instanced, motes } from '../sets/city.js';
 import { auroraSky, cloudPuffs, cloudSea, moon } from '../sets/leviathan.js';
@@ -43,12 +43,14 @@ function lattice(keep, range, thick = .2, bright = 1.5) {
   group.add(nodeMesh, edgeMesh);
   return {
     group, nodes,
-    pulse(t, origin, front) {
+    // eye: camera position; nodes that would loom in front of the lens shrink away
+    pulse(t, origin, front, eye = null) {
       nodes.forEach((n, i) => {
         const d = Math.hypot(n.p[0] - origin[0], n.p[1] - origin[1], n.p[2] - origin[2]);
         const ring = front > 0 ? Math.exp(-((d - front) ** 2) / 70) : 0;
         vv.set(...n.p);
-        nodeMesh.setMatrixAt(i, m4.compose(vv, qq.identity(), ss.setScalar(1 + ring * 2.2 + Math.sin(t * 2.4 + d * .14) * .13)));
+        const clear = eye ? smooth(26, 80, vv.distanceTo(eye)) : 1;
+        nodeMesh.setMatrixAt(i, m4.compose(vv, qq.identity(), ss.setScalar((1 + ring * 2.2 + Math.sin(t * 2.4 + d * .14) * .13) * clear)));
       });
       nodeMesh.instanceMatrix.needsUpdate = true;
     },
@@ -285,7 +287,6 @@ function thinking() {
       setLight({ key: '#a8c8e8', keyDir: [-.3, .6, .75], shade: '#241a70', rimA: '#19f0d0', rimB: '#ff9a50', fog: '#06061e', near: 900, far: 4200, points: [[[origin.x, origin.y + 8, origin.z + 14], '#ffb060', 30, .45]] });
       const tt = c.tt;
       const go = Math.max(0, t - .25);
-      lat.pulse(t, [origin.x, origin.y, origin.z], (go % 1.3) * 90);
       segs.forEach((s, k) => {
         const b = s.b;
         const front = (go - b.start) * (b.speed || 6);
@@ -361,6 +362,7 @@ function thinking() {
       const far = new THREE.Vector3(aim.x + Math.sin(ang) * Math.cos(el) * dist, aim.y + Math.sin(el) * dist, aim.z + Math.cos(ang) * Math.cos(el) * dist);
       const cam = mid.clone().lerp(far, smooth(0, .22, out));
       look(camera, cam.toArray(), aim.toArray(), out * -.16);
+      lat.pulse(t, [origin.x, origin.y, origin.z], (go % 1.3) * 90, camera.position);
 
       if (t < 3.9) chip(c.g, t - .2, `✻ thinking… ${Math.floor(Math.pow(clamp(t / 3.9), 2.2) * 940) + 1}s`, 84, 944, { blink: false });
       if (t > 4.7) typeTag(c.g, t - 4.7, 'QUANTUM-ONLY · COST: GALACTIC', 84, 954, { size: 34, color: '#ffd890' });

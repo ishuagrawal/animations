@@ -203,52 +203,6 @@ export function crowd(list, o = {}) {
   return mesh;
 }
 
-// ---------------------------------------------------------------- vehicles
-export function motorcycle(o = {}) {
-  const { body = '#1a1030', accent = '#ff2547', rider = true, light = '#fff0c8' } = o;
-  const g = new THREE.Group();                   // points along +x, about 9 long
-  const dark = toon('#0e0a1e', { rim: .9, mask: 1 }), paint = toon(body, { rim: 1, mask: 1 }), steel = toon('#4a4c80', { rim: .8, mask: 1 });
-  const wheels = [-3, 3].map((x, i) => {
-    const w = new THREE.Group(); w.position.set(x, 1.55, 0); g.add(w);
-    w.add(new THREE.Mesh(new THREE.TorusGeometry(1.25, .34, 12, 32), dark));
-    w.add(new THREE.Mesh(new THREE.TorusGeometry(.9, .1, 6, 32), neon(accent, 1.7, { mask: 1 })));
-    for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.8, .1, .12), steel); s.rotation.z = k * Math.PI / 6; w.add(s); }
-    w.add(new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .7, 12).rotateX(Math.PI / 2), steel));
-    return w;
-  });
-  const shape = pts => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
-  const slab = (pts, depth, mat, z = 0) => {
-    const geo = new THREE.ExtrudeGeometry(shape(pts), { depth, bevelEnabled: true, bevelSize: .14, bevelThickness: .14, bevelSegments: 2 });
-    geo.translate(0, 0, -depth / 2 + z);
-    const m = new THREE.Mesh(geo, mat); g.add(m); return m;
-  };
-  slab([[-3.8, 2.9], [-1.6, 3.35], [.2, 3.2], [1.2, 3.9], [2.7, 3.7], [4, 2.8], [3.2, 2.35], [2, 2.5], [1.4, 1.3], [-1, 1.15], [-1.8, 2.2], [-3.4, 2.4]], .95, paint);
-  slab([[-1, 1.3], [1.2, 1.4], [.9, .75], [-.8, .7]], .8, steel);
-  slab([[2.5, 3.75], [3.4, 4.5], [3.75, 3.3]], .5, toon('#3a5aa8', { rim: 1.2, mask: 1 }));
-  for (const z of [-.62, .62]) {
-    g.add(new THREE.Mesh(strut([2.2, 3.4, z * .7], [3, 1.55, z], .2), steel));
-    g.add(new THREE.Mesh(strut([-1.4, 1.9, z * .7], [-3, 1.55, z], .22), steel));
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, 3.2, 10), steel); pipe.rotation.z = 1.43; pipe.position.set(-2.2, 1.25, z); g.add(pipe);
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(2.6, .09, .06), neon(accent, 2.2, { mask: 1 })); trim.position.set(.1, 2.55, z * .95); trim.rotation.z = .06; g.add(trim);
-  }
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 8), neon(light, 3, { mask: 1 })); head.position.set(3.95, 2.75, 0); g.add(head);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(.2, .26, .9), neon('#ff1f3c', 3, { mask: 1 })); tail.position.set(-3.95, 2.75, 0); g.add(tail);
-  if (rider) {
-    const suit = toon('#150c2c', { rim: 1.2, mask: 1 });
-    const part = (geo, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, suit); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); return m; };
-    part(new THREE.CapsuleGeometry(.68, 1.7, 6, 12), -.45, 4.45, 0, -.72);
-    part(new THREE.SphereGeometry(.68, 16, 12), .62, 5.65, 0);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(.5, .22, 1.1), neon('#19e6ff', 2.2, { mask: 1 })); visor.position.set(1.05, 5.65, 0); g.add(visor);
-    for (const z of [-.55, .55]) {
-      g.add(new THREE.Mesh(strut([.2, 4.9, z], [2, 3.8, z], .34), suit));
-      g.add(new THREE.Mesh(strut([-1.2, 3.55, z], [.3, 2.8, z * 1.5], .5), suit));
-      g.add(new THREE.Mesh(strut([.3, 2.8, z * 1.5], [-.3, 1.4, z * 1.4], .38), suit));
-    }
-  }
-  g.userData = { spin(a) { wheels.forEach(w => { w.rotation.z = -a; }); } };
-  return g;
-}
-
 // Streams of flying traffic: lanes are [from, to, count, speed, color, length]
 export function traffic(lanes, seed = 8) {
   const r = rng(seed);

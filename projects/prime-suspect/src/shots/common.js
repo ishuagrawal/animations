@@ -60,19 +60,3 @@ export function tube(parent, pts, radius, mat, segs = 48) {
   return put(parent, new THREE.TubeGeometry(curve, segs, radius, 8, false), mat);
 }
 
-export function chain(parent, from, to, link = 1, color = '#2a1c52') {
-  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
-  const dir = b.clone().sub(a);
-  const n = Math.floor(dir.length() / (link * .72));
-  const geo = new THREE.TorusGeometry(link * .45, link * .13, 6, 10);
-  const mat = toon(color, { rim: 1 });
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.copy(a).addScaledVector(dir, (i + .5) / n);
-    m.quaternion.copy(q);
-    m.rotateY(i % 2 ? Math.PI / 2 : 0);
-    m.scale.y = 1.25;
-    parent.add(m);
-  }
-}

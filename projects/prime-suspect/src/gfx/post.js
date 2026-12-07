@@ -1,7 +1,7 @@
 // The "print press": ink lines and rim light, bloom, then off-register colour,
 // Ben-Day screen, glitch, speed lines, grain and the 2D lettering layer.
 import * as THREE from 'three';
-import { G, MIRROR } from './materials.js';
+import { G } from './materials.js';
 
 const VS = /* glsl */`
 out vec2 vUv;
@@ -289,7 +289,7 @@ export const POST_DEFAULTS = {
   lift: [.012, .004, .035], half: .22, grain: .042, vig: .5, glitch: 0, speed: 0, speedC: [.5, .5], speedCol: '#ffffff',
   zoom: 0, paint: 0, impact: 0, impA: '#05030f', impB: '#ff1f5a', impC: '#ffffff', invert: 0, flash: 0, flashCol: '#ffffff',
   black: 0, shake: [0, 0], smear: 0, smearDir: [1, 0], overCA: 2.2, ink: .9, inkCol: '#07041a', rim: 1, rimW: 5,
-  oil: 0, oilNear: 40, oilFar: 140, oilRad: 7, mirror: null,
+  oil: 0, oilNear: 40, oilFar: 140, oilRad: 7,
 };
 
 export class Press {
@@ -324,9 +324,6 @@ export class Press {
     });
     this.rtPaint = new THREE.WebGLRenderTarget(w, h, { type: half, depthBuffer: false });
     this.paint = pass(PAINT, { tSrc: { value: this.rtInk.texture }, uRes: V2(w, h), uAmt: F(0), uNear: F(40), uFar: F(140), uRad: F(7), uTime: G.uTime });
-    this.rtMirror = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { type: half, samples: 2 });
-    MIRROR.tex.value = this.rtMirror.texture;
-    this.mirrorCam = new THREE.PerspectiveCamera();
     this.bright = pass(BRIGHT, { tSrc: { value: this.rtInk.texture }, uTh: F(.8) });
     this.down = pass(DOWN, { tSrc: { value: null }, uPx: V2() });
     this.up = pass(UP, { tSrc: { value: null }, tAdd: { value: null }, uPx: V2() });
@@ -346,35 +343,8 @@ export class Press {
     this.r.render(this.scene, this.cam);
   }
 
-  // the scene as seen from under the floor, for wet reflections
-  reflect(scene, camera, y) {
-    const vc = this.mirrorCam;
-    camera.updateMatrixWorld(true);
-    const pos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
-    const fwd = new THREE.Vector3(0, 0, -1).transformDirection(camera.matrixWorld);
-    const up = new THREE.Vector3(0, 1, 0).transformDirection(camera.matrixWorld);
-    const flip = v => { v.y = 2 * y - v.y; return v; };
-    const target = flip(pos.clone().add(fwd));
-    vc.position.copy(flip(pos.clone()));
-    vc.up.set(up.x, -up.y, up.z);
-    vc.lookAt(target);
-    vc.near = camera.near; vc.far = camera.far;
-    vc.updateMatrixWorld(true);
-    vc.projectionMatrix.copy(camera.projectionMatrix);
-    MIRROR.mat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1)
-      .multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
-    const hidden = [];
-    scene.traverse(o => { if (o.userData.noReflect && o.visible) { o.visible = false; hidden.push(o); } });
-    this.r.setRenderTarget(this.rtMirror);
-    this.r.setClearColor(0x000000, 0);
-    this.r.clear();
-    this.r.render(scene, vc);
-    hidden.forEach(o => { o.visible = true; });
-  }
-
   render(scene, camera, p) {
     const r = this.r;
-    if (p.mirror !== null) this.reflect(scene, camera, p.mirror);
     r.setRenderTarget(this.rtScene);
     r.setClearColor(0x000000, 0);
     r.clear();

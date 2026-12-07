@@ -7,7 +7,7 @@ import { colossus, monolith } from '../sets/stone.js';
 import { whale } from '../sets/leviathan.js';
 import { labelTexture, numberStone } from '../sets/art.js';
 import { custom, glow, neon, pointsMat, screen, setLight, toon } from '../gfx/materials.js';
-import { bigText, burst, chip, rays, sfx, splatter, stamp, typeTag, FONT } from '../gfx/overlay.js';
+import { bigText, burst, chip, rays, splatter, stamp, typeTag, FONT } from '../gfx/overlay.js';
 import { clamp, ease, invLerp, keys, lerp, rng, shake, smooth, spline, spring, TAU, wobble } from '../core/util.js';
 
 const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), vv = new THREE.Vector3(), ss = new THREE.Vector3();

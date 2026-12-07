@@ -29,63 +29,6 @@ export const G = {
   uFogLowH: { value: 80 },
 };
 
-// planar reflection shared by wet floors; the press renders it before the main pass
-export const MIRROR = { tex: { value: null }, mat: { value: new THREE.Matrix4() } };
-
-// Rain-slick surface that mirrors the real scene, smeared and rippled.
-export function mirrorFloor(o = {}) {
-  const { base = '#0c0a24', tint = '#ffffff', strength = 1, rough = 1, lanes = 0, laneColor = '#8a7ab8', curb = 0, tiles = 0 } = o;
-  const m = custom(/* glsl */`
-    uniform sampler2D uRefl; uniform mat4 uReflMat; uniform vec3 uBase, uTint, uLane;
-    uniform float uStr, uRough, uLanes, uCurb, uTiles;
-    void main() {
-      vec2 q = vW.xz;
-      float n = vnoise(q * .45) * .6 + vnoise(q * 1.9) * .4;
-      float puddle = smoothstep(.36, .6, vnoise(q * .075 + 4.0) * .8 + vnoise(q * .27) * .25);
-      vec4 pr = uReflMat * vec4(vW, 1.0);
-      vec2 uv = pr.xy / pr.w;
-      vec2 rip = vec2(vnoise(q * vec2(.9, 3.2) + uTime * .7) - .5, vnoise(q * vec2(1.3, 2.4) - uTime * .9) - .5);
-      uv += rip * vec2(.006, .02) * uRough * (1.25 - puddle);
-      vec3 acc = vec3(0.0); float ws = 0.0;
-      float spread = mix(.0105, .0022, puddle) * uRough;
-      for (int i = -5; i <= 5; i++) {
-        float w = 1.0 - abs(float(i)) / 6.0;
-        float jit = (h21(gl_FragCoord.xy + float(i)) - .5) * .6;
-        acc += texture(uRefl, uv + vec2((h21(vec2(float(i), 3.0)) - .5) * .002, (float(i) + jit) * spread)).rgb * w;
-        ws += w;
-      }
-      vec3 refl = acc / ws;
-      vec3 V = normalize(cameraPosition - vW);
-      float fres = .35 + .65 * pow(1.0 - max(V.y, 0.0), 3.0);
-      vec3 c = uBase * (.65 + .7 * n);
-      if (uLanes > 0.0) {
-        float lane = step(abs(fract(q.y / uLanes) - .5), .016) * step(.42, fract(q.x / 9.0));
-        float edge = step(abs(abs(q.y) - uLanes * 1.5), .22);
-        c = mix(c, uLane, max(lane, edge) * (.75 - .3 * puddle));
-      }
-      if (uCurb > 0.0 && q.y < -uCurb) {
-        vec2 t = abs(fract(q / 2.4) - .5);
-        c = c * 1.5 + .015;
-        c *= 1.0 - smoothstep(.46, .49, max(t.x, t.y)) * .55;
-        c += vec3(.1, .09, .18) * step(abs(q.y + uCurb), .35);
-      }
-      if (uTiles > 0.0) {
-        vec2 t = abs(fract(q / uTiles) - .5);
-        c *= 1.0 - smoothstep(.47, .495, max(t.x, t.y)) * .5;
-      }
-      c = shadeToon(c, vec3(0.0, 1.0, 0.0), vW, .6, 0.0);
-      c += refl * uTint * uStr * fres * (.38 + .72 * puddle);
-      c *= 1.0 - .22 * smoothstep(.74, .8, vnoise(q * 1.3));
-      oColor = vec4(fogged(c, vW, 1.0), 0.0);
-      writeND(vW, vec3(0.0, 1.0, 0.0));
-    }`, {
-    uRefl: MIRROR.tex, uReflMat: MIRROR.mat, uBase: { value: col(base) }, uTint: { value: col(tint) }, uLane: { value: col(laneColor) },
-    uStr: { value: strength }, uRough: { value: rough }, uLanes: { value: lanes }, uCurb: { value: curb }, uTiles: { value: tiles },
-  });
-  m.userData.keepTextures = true;
-  return m;
-}
-
 export function setLight(o = {}) {
   const d = {
     key: '#fff2e8', keyDir: [-.4, .7, .6], shade: '#2a1d66', amb: '#0a0820',
@@ -272,74 +215,6 @@ export function glow(color, intensity = 1, o = {}) {
     uColor: { value: col(color) }, uInt: { value: intensity }, uShape: { value: shape }, uFade: { value: 1 },
   }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false, depthTest, side });
-}
-
-// Instanced towers: the windows, ledges and neon trims are drawn in the shader,
-// so a whole district costs one draw call and never runs out of detail.
-export function buildingMat(o = {}) {
-  const { palette = ['#19e6ff', '#ff2bb0', '#ffb23c', '#8fb4ff'], wall = '#101036', lit = .55, win = [2.4, 3.2], boost = 1 } = o;
-  return make(/* glsl */`
-    in vec4 vInfo; in vec3 vScale;
-    uniform vec3 uPal[4]; uniform vec3 uWall; uniform float uLit, uBoost; uniform vec2 uWin;
-    void main() {
-      vec3 N = normalize(vN);
-      vec3 ln = vLN;
-      float seed = vInfo.x;
-      int pi = int(mod(vInfo.y, 4.0));
-      vec3 accent = uPal[pi];
-      vec3 base = uWall * (0.75 + 0.6 * h21(vec2(seed, 3.1)));
-      vec3 c = shadeToon(base, N, vW, 1.0, .35);
-      vec3 q = (vL + .5) * vScale;               // metres from the tower's low corner
-      float px = length(fwidth(vW));
-      if (abs(ln.y) < .5) {
-        float u = abs(ln.x) > .5 ? q.z : q.x;
-        float wdt = abs(ln.x) > .5 ? vScale.z : vScale.x;
-        float v = q.y;
-        float style = floor(h21(vec2(seed, 9.7)) * 4.0);
-        vec2 cell = uWin * (0.8 + 0.6 * h21(vec2(seed, 1.7)));
-        if (style == 1.0) cell.x *= 3.2;         // ribbon windows
-        if (style == 2.0) cell.y *= 2.6;         // tall slots
-        vec2 id = floor(vec2(u, v) / cell);
-        vec2 f = fract(vec2(u, v) / cell);
-        vec2 fw = fwidth(vec2(u, v) / cell) + 1e-4;
-        vec2 m = style == 1.0 ? vec2(.04, .3) : style == 2.0 ? vec2(.34, .06) : vec2(.2, .22);
-        float wx = smoothstep(m.x - fw.x, m.x + fw.x, f.x) * (1.0 - smoothstep(1.0 - m.x - fw.x, 1.0 - m.x + fw.x, f.x));
-        float wy = smoothstep(m.y - fw.y, m.y + fw.y, f.y) * (1.0 - smoothstep(1.0 - m.y - fw.y, 1.0 - m.y + fw.y, f.y));
-        float r = h31(vec3(id, seed + abs(ln.x) * 13.0 + ln.z * 7.0));
-        float floorOn = step(.9, h21(vec2(id.y, seed * 1.3)));
-        float on = max(step(1.0 - uLit * (.5 + h21(vec2(seed, 5.0))), r), floorOn);
-        vec3 wc = h31(vec3(id * 1.7, seed)) < .72 ? accent : uPal[int(mod(r * 97.0, 4.0))];
-        float flick = 1.0 - step(.985, h31(vec3(id, floor(uTime * 6.0)))) * .7;
-        float mask = wx * wy;
-        float far = clamp(max(fw.x, fw.y) * 1.6 - .5, 0.0, 1.0);   // melt to average when tiny
-        float amount = mix(mask * on, (1.0 - 2.0 * m.x) * (1.0 - 2.0 * m.y) * uLit, far);
-        float gradeDown = .55 + .45 * smoothstep(0.0, 1.0, f.y);
-        c = mix(c, c * .45, mask * (1.0 - on) * (1.0 - far));
-        c += wc * amount * flick * gradeDown * (.55 + .8 * h31(vec3(id, 4.0))) * uBoost;
-        // mullions, floor slabs
-        c *= 1.0 - (1.0 - smoothstep(.0, .05 + fw.y, f.y)) * .5 * (1.0 - far);
-        // corner neon and crown band
-        float edge = min(u, wdt - u);
-        float hasTrim = step(.62, h21(vec2(seed, 21.0)));
-        float trim = (1.0 - smoothstep(.18, .18 + px * 1.5, edge)) * hasTrim;
-        float crown = (1.0 - smoothstep(.5, .5 + px * 1.5, vScale.y - v)) * step(.5, h21(vec2(seed, 33.0)));
-        c += uPal[int(mod(vInfo.y + 1.0, 4.0))] * (trim + crown) * 1.7 * uBoost;
-        float band = step(.8, h21(vec2(seed, 41.0))) * (1.0 - smoothstep(.35, .35 + px, abs(mod(v, 23.0) - 11.0)));
-        c += accent * band * 1.3 * uBoost;
-      } else {
-        vec2 r = q.xz;
-        float edge = min(min(r.x, vScale.x - r.x), min(r.y, vScale.z - r.y));
-        c *= .8 + .3 * step(.5, h21(floor(r / 3.0) + seed));
-        c += accent * (1.0 - smoothstep(.25, .25 + px * 1.5, abs(edge - .7))) * step(.45, h21(vec2(seed, 51.0))) * 1.5 * uBoost;
-        float vent = step(.86, h21(floor(r / 2.0) + seed * 3.0));
-        c = mix(c, c * 1.8 + accent * .04, vent);
-      }
-      oColor = vec4(fogged(c, vW, 1.0), 0.0);
-      writeND(vW, N);
-    }`, {
-    uPal: { value: palette.map(col) }, uWall: { value: col(wall) }, uLit: { value: lit },
-    uBoost: { value: boost }, uWin: { value: new THREE.Vector2(...win) },
-  }, { defines: { USE_AINFO: '' } });
 }
 
 // A screen: canvas art with scanlines, flicker and slice glitching.

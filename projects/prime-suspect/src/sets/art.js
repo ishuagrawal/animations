@@ -133,34 +133,6 @@ export function wantedTexture() {
   });
 }
 
-export function terminalTexture(title, rows, o = {}) {
-  const { big = null } = o;
-  return canvasTex(1024, 640, (g, W, H) => paintTerminal(g, W, H, title, rows, big));
-}
-
-export function paintTerminal(g, W, H, title, rows, big = null, color = '#a8f6ff', bg = '#0a6d8f') {
-    g.save();
-    const gr = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * .65);
-    gr.addColorStop(0, bg); gr.addColorStop(1, '#042338');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = color; g.font = `bold 26px ${FONT.mono}`; g.textBaseline = 'middle';
-    g.fillText('● ● ●  ' + title, 30, 36);
-    g.globalAlpha = .5; g.fillRect(20, 62, W - 40, 3); g.globalAlpha = 1;
-    rows.forEach((s, i) => g.fillText(s, 30, 100 + i * 36));
-    if (big) {
-      g.textAlign = 'center';
-      fit(g, big, FONT.heavy, 250, W - 80);
-      g.fillStyle = '#06354a'; g.fillText(big, W / 2 + 10, H / 2 + 50);
-      g.fillStyle = '#eaffff'; g.shadowColor = color; g.shadowBlur = 40; g.fillText(big, W / 2, H / 2 + 40);
-    }
-    g.restore();
-}
-
-export function digitRows(n, len, seed) {
-  const r = rng(seed);
-  return Array.from({ length: n }, () => Array.from({ length: len }, () => Math.floor(r() * 10)).join(''));
-}
-
 // Engraved number-stone surface used by the RSA monoliths.
 export function numberStone(o = {}) {
   const { w = 1024, h = 2048, base = '#171446', glyph = '#4a54c8', hot = '#7df9ff', seed = 11, cell = 40 } = o;
