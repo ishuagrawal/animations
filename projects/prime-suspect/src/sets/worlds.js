@@ -111,20 +111,36 @@ function chasm(group, updates) {
   for (const [z, k] of [[-120, .2], [-250, .18], [-390, .16]]) add(group, new THREE.PlaneGeometry(w * 3, 210), glow('#ffa468', k), [0, -255, z]);
 }
 
-export const LANDMARKS = { colossus: [-430, -260, -900], mono: [150, -260, -520], lattice: [470, -140, -820], beacon: [-170, -260, -330] };
+export const LANDMARKS = { mono: [40, -260, -700], scale: 1.45 };
 
 // The first lock: RSA-896, seen from across the city and from above the clouds (origin at its foot).
-export function mono896() {
+export function mono896(o = {}) {
   const mono = new THREE.Group();
+  if (o.broken) {
+    // after the keys: two halves leaning apart, and light where the lock was
+    for (const s of [-1, 1]) {
+      const half = new THREE.Group(); half.position.set(s * 20, 0, 0); half.rotation.z = -s * .09; mono.add(half);
+      add(half, new THREE.BoxGeometry(15, 330 - (s > 0 ? 24 : 0), 18), toon('#34106c', { rim: .6, emissive: '#180638', fog: .4 }), [0, 165 - (s > 0 ? 12 : 0), 0]);
+      for (let k = 20; k < 300; k += 9) add(half, new THREE.BoxGeometry(16, 1.1, 19), neon(k % 4 ? '#ffc860' : '#fff0c0', 1.6, { fog: .2, mask: 1 }), [0, k, 0]);
+    }
+    add(mono, new THREE.PlaneGeometry(80, 400), glow('#ffd890', .38, { keep: 1 }), [0, 190, -6]);
+    return mono;
+  }
   add(mono, new THREE.BoxGeometry(34, 330, 18), toon('#34106c', { rim: .6, emissive: '#180638', fog: .4 }), [0, 165, 0]);
   for (let k = 20; k < 330; k += 9) add(mono, new THREE.BoxGeometry(35, 1.1, 19), neon(k % 4 ? '#ff2bb0' : '#c89aff', 1.8, { fog: .2 }), [0, k, 0]);
   add(mono, new THREE.PlaneGeometry(150, 380), glow('#ff2bb0', .4), [0, 180, -12]);
-  add(mono, new THREE.PlaneGeometry(60, 16), screen(signTexture('RSA-896', '#ff7ad0'), { intensity: 1.2, fog: .1 }), [0, 286, 12]);
+  add(mono, new THREE.PlaneGeometry(60, 16), screen(signTexture('RSA-896', '#ff7ad0'), { intensity: 1.2, fog: .1, mask: 1 }), [0, 292, 12]);
+  for (const s of [-1, 1]) {
+    add(mono, new THREE.CircleGeometry(6.5, 24), neon('#ff2a50', 2.2, { fog: .1, mask: 1 }), [s * 8, 256, 10]);
+    add(mono, new THREE.PlaneGeometry(5, 11), neon('#ff2a50', 2.2, { fog: .1, mask: 1 }), [s * 8, 248, 10.1]);
+    add(mono, new THREE.CircleGeometry(2.4, 18), neon('#05010c', 1, { fog: 0, mask: 1 }), [s * 8, 256, 10.4]);
+    add(mono, new THREE.PlaneGeometry(1.8, 8), neon('#05010c', 1, { fog: 0, mask: 1 }), [s * 8, 250, 10.5]);
+  }
   return mono;
 }
 
 export function nightCity(o = {}) {
-  const { screens = true } = o;
+  const { screens = true, broken = false } = o;
   const group = new THREE.Group();
   const r = rng(2026);
   const updates = [];
@@ -133,7 +149,7 @@ export function nightCity(o = {}) {
   const keepOut = (x, z) => {
     if (Math.hypot(x, z) < 26) return true;
     if (Math.abs(x) < CHASM.w + 16 && z < CHASM.z1 + 8 && z > CHASM.z0 - 8) return true;
-    for (const k of ['colossus', 'mono', 'lattice', 'beacon']) { const p = LANDMARKS[k]; if (Math.hypot(x - p[0], z - p[2]) < (k === 'colossus' ? 120 : 52)) return true; }
+    if (Math.hypot(x - LANDMARKS.mono[0], z - LANDMARKS.mono[2]) < 62) return true;
     return null;
   };
   const near = metropolis({ seed: 31, x: [-140, 140], z: [-190, 90], cell: 31, base: -260, h: [80, 190], look, signs: .6,
@@ -162,46 +178,13 @@ export function nightCity(o = {}) {
     for (let y = -22; y > -120; y -= 9) add(spire, BOX, neon(i % 2 ? '#ffc86a' : '#7ae8ff', 1.5), [Math.cos(a + .39) * (8.2 - y * .016), y, Math.sin(a + .39) * (8.2 - y * .016)]).scale.set(.7, 2.6, .7);
   }
 
-  // RSA-2048: the black ziggurat on the horizon
-  const colossus = new THREE.Group(); colossus.position.set(...LANDMARKS.colossus); group.add(colossus);
-  let y = 0;
-  for (const [w, hh] of [[190, 110], [150, 120], [112, 130], [76, 110], [42, 100]]) {
-    add(colossus, new THREE.BoxGeometry(w, hh, w * .4), toon('#1c0618', { rim: .2, fog: .35 }), [0, y + hh / 2, 0]);
-    add(colossus, new THREE.BoxGeometry(w + 3, 3, w * .4 + 3), neon('#ff1f4f', 1.7, { fog: .25 }), [0, y + hh, 0]);
-    for (let k = -w / 2 + 6; k < w / 2; k += 11) if (r() < .75) add(colossus, new THREE.BoxGeometry(2.4, hh * r.range(.4, .9), .6), neon('#c0103c', 1.25, { fog: .3 }), [k, y + hh / 2, w * .2 + .8]);
-    y += hh;
-  }
-  add(colossus, new THREE.PlaneGeometry(130, 34), screen(signTexture('RSA-2048', '#ff2f55'), { intensity: 1.25, fog: .15 }), [0, 190, 38]);
-  add(colossus, new THREE.PlaneGeometry(620, 900), glow('#ff1f5a', .42, { }), [0, 300, -60]);
-
-  // RSA-896: the smaller magenta monolith
-  const mono = mono896();
-  mono.position.set(...LANDMARKS.mono); group.add(mono);
-
-  // the lattice cathedral: a skewed crystal frame of light
-  const lat = new THREE.Group(); lat.position.set(...LANDMARKS.lattice); group.add(lat);
-  const nodes = [], edges = [];
-  const P = (i, j, k) => [i * 46 + k * 14, j * 52 + k * 6, k * 40 - i * 8];
-  for (let i = -3; i <= 3; i++) for (let k = -1; k <= 1; k++) {
-    const top = 7 - Math.abs(i) * 1.4 - Math.abs(k);
-    for (let j = 0; j <= top; j++) {
-      nodes.push({ p: P(i, j, k), s: [4.2, 4.2, 4.2], c: j % 2 ? '#6affe0' : '#8a9aff' });
-      for (const [di, dj, dk] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0]]) {
-        const t2 = 7 - Math.abs(i + di) * 1.4 - Math.abs(k + dk);
-        if (i + di > 3 || k + dk > 1 || j + dj > t2 || (di && dj && (j + i) % 2)) continue;
-        const a = new THREE.Vector3(...P(i, j, k)), b = new THREE.Vector3(...P(i + di, j + dj, k + dk));
-        const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()));
-        edges.push({ p: a.clone().add(b).multiplyScalar(.5).toArray(), s: [1.1, a.distanceTo(b), 1.1], r: [e.x, e.y, e.z], c: j % 2 ? '#2ac8c0' : '#5a6ae0' });
-      }
-    }
-  }
-  lat.add(instanced(new THREE.OctahedronGeometry(1, 1), neon('#ffffff', 1.7, { fog: .25 }), nodes));
-  lat.add(instanced(BOX, neon('#ffffff', 1.05, { fog: .3 }), edges));
-  add(lat, new THREE.PlaneGeometry(700, 620), glow('#19e0c8', .34), [0, 200, -80]);
+  // the one landmark: the vault tower at the far end of the chasm, against the moon
+  const mono = mono896({ broken });
+  mono.position.set(...LANDMARKS.mono); mono.scale.setScalar(LANDMARKS.scale); group.add(mono);
 
   // moon and searchlights
-  add(group, new THREE.CircleGeometry(62, 48), neon('#ffd8ee', 1.05, { fog: 0 }), [200, 330, -1500]);
-  add(group, new THREE.PlaneGeometry(420, 420), glow('#ff8ac8', .45), [200, 330, -1505]);
+  const disc = add(group, new THREE.CircleGeometry(150, 64), neon('#ffd8ee', .92, { fog: 0, mask: 1 }), [90, 250, -1500]);
+  const halo = add(group, new THREE.PlaneGeometry(900, 900), glow('#ff8ac8', .36, { keep: 1 }), [90, 250, -1505]);
   const beams = [];
   for (let i = 0; i < 7; i++) {
     const g2 = new THREE.PlaneGeometry(34, 620); g2.translate(0, 310, 0);
@@ -258,6 +241,10 @@ export function nightCity(o = {}) {
     });
     boards.sort((a, b) => b.dist - a.dist);
   }
-  group.userData = { update: t => updates.forEach(u => u(t)), boards, sky };
+  group.userData = {
+    update: t => updates.forEach(u => u(t)), boards, sky,
+    // 1 = high in the night sky, 0 = set
+    moon(v) { disc.position.y = 250 - (1 - v) * 620; disc.visible = v > .02; halo.position.y = disc.position.y; halo.material.uniforms.uFade.value = v; },
+  };
   return group;
 }

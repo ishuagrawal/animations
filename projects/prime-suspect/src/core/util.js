@@ -4,7 +4,6 @@ export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const invLerp = (a, b, x) => clamp((x - a) / (b - a));
 export const smooth = (a, b, x) => { const t = invLerp(a, b, x); return t * t * (3 - 2 * t); };
-export const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export const ease = {
   in: t => t * t * t,
@@ -15,7 +14,6 @@ export const ease = {
   outExpo: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
   inExpo: t => t <= 0 ? 0 : Math.pow(2, 10 * t - 10),
 };
-export const tween = (t, a, b, from, to, e = ease.inOut) => lerp(from, to, e(invLerp(a, b, t)));
 
 // Piecewise keyframes: [[time, value, easing?], ...]
 export function keys(t, k) {

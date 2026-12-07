@@ -27,6 +27,9 @@ export const G = {
   uFogLowCol: { value: col('#2a2a9a') },
   uFogLowY: { value: -1e5 },
   uFogLowH: { value: 80 },
+  // the blackout: centre (x, z), radius already dark, radius lit again
+  uOut: { value: new THREE.Vector4(0, 0, -1000, -2000) },
+  uDawn: { value: 0 },          // sunrise over the cloud sea
 };
 
 export function setLight(o = {}) {
@@ -95,6 +98,13 @@ uniform float uTime;
 uniform vec3 uKeyDir, uKeyCol, uShade, uAmb, uRimA, uRimB, uRimDirA, uRimDirB;
 uniform vec3 uPLPos[4]; uniform vec3 uPLCol[4]; uniform float uPLRange[4];
 uniform vec3 uFogCol, uFogLowCol; uniform float uFogNear, uFogFar, uFogLowY, uFogLowH;
+uniform vec4 uOut;
+uniform float uDawn;
+// 1 where the city still has its light, 0 where the dark has passed over it
+float power(vec3 P) {
+  float d = length(P.xz - uOut.xy);
+  return 1.0 - (1.0 - smoothstep(uOut.z - 40.0, uOut.z, d)) * smoothstep(uOut.w - 40.0, uOut.w, d);
+}
 
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float h31(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -190,7 +200,8 @@ export function neon(color, intensity = 1.6, o = {}) {
   return make(/* glsl */`
     uniform vec3 uColor; uniform float uInt, uFogAmt, uMask;
     void main() {
-      oColor = vec4(fogged(uColor * vTint * uInt, vW, uFogAmt), uMask);
+      float pw = uMask > .5 ? 1.0 : mix(.07, 1.0, power(vW));
+      oColor = vec4(fogged(uColor * vTint * uInt * pw, vW, uFogAmt), uMask);
       writeND(vW, normalize(vN));
     }`, {
     uColor: { value: col(color) }, uInt: { value: intensity }, uFogAmt: { value: fog }, uMask: { value: mask },
@@ -199,9 +210,9 @@ export function neon(color, intensity = 1.6, o = {}) {
 
 // Light that adds on top: glows, beams, streaks. Leaves the normal buffer alone.
 export function glow(color, intensity = 1, o = {}) {
-  const { shape = 0, depthTest = true, side = THREE.DoubleSide } = o;
+  const { shape = 0, depthTest = true, side = THREE.DoubleSide, keep = 0 } = o;
   return make(/* glsl */`
-    uniform vec3 uColor; uniform float uInt, uFade; uniform int uShape;
+    uniform vec3 uColor; uniform float uInt, uFade, uKeep; uniform int uShape;
     void main() {
       vec2 p = vUv * 2.0 - 1.0;
       float a = 1.0;
@@ -209,10 +220,10 @@ export function glow(color, intensity = 1, o = {}) {
       else if (uShape == 1) a = pow(max(0.0, 1.0 - abs(p.y)), 2.5) * pow(max(0.0, 1.0 - abs(p.x)), .6);  // streak
       else if (uShape == 2) a = pow(max(0.0, 1.0 - vUv.y), 1.6) * (1.0 - smoothstep(.55, 1.0, abs(p.x)));  // beam
       else if (uShape == 3) { float r = length(p); a = exp(-pow((r - .82) * 22.0, 2.0)) + exp(-pow((r - .6) * 40.0, 2.0)) * .35; } // ring
-      oColor = vec4(uColor * vTint * uInt * a * uFade, 0.0);
+      oColor = vec4(uColor * vTint * uInt * a * uFade * (uKeep > .5 ? 1.0 : mix(.12, 1.0, power(vW))), 0.0);
       oNormal = vec4(0.0);
     }`, {
-    uColor: { value: col(color) }, uInt: { value: intensity }, uShape: { value: shape }, uFade: { value: 1 },
+    uColor: { value: col(color) }, uInt: { value: intensity }, uShape: { value: shape }, uFade: { value: 1 }, uKeep: { value: keep },
   }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false, depthTest, side });
 }
@@ -234,7 +245,8 @@ export function screen(tex, o = {}) {
       c = mix(c, c.brg * 1.4, blk);
       c *= 1.0 - uScan * step(.5, fract(vUv.y * 160.0));
       c *= .96 + .08 * h21(vec2(floor(uTime * 24.0), uSeed));
-      oColor = vec4(fogged(c * uInt, vW, uFogAmt), uMask);
+      float pw = uMask > .5 ? 1.0 : mix(.1, 1.0, power(vW));
+      oColor = vec4(fogged(c * uInt * pw, vW, uFogAmt), uMask);
       writeND(vW, normalize(vN));
     }`, {
     uMap: { value: tex }, uInt: { value: intensity }, uScan: { value: scan }, uGlitch: { value: glitch },
@@ -265,38 +277,6 @@ export function skyMat(o = {}) {
     uTop: { value: col(top) }, uMid: { value: col(mid) }, uLow: { value: col(low) }, uCloud: { value: col(cloud) },
     uStars: { value: stars }, uClouds: { value: clouds },
   }, { side: THREE.BackSide, depthWrite: false });
-}
-
-// Rain-slick floor: neon "reflections" smeared vertically toward the camera.
-export function wetFloor(o = {}) {
-  const { base = '#0b2a33', streaks = [], rough = 1 } = o;
-  const x = [], c = [];
-  for (let i = 0; i < 6; i++) {
-    const s = streaks[i] || [0, 0, 1, '#000000'];
-    x.push(new THREE.Vector3(s[0], s[1], s[2])); c.push(col(s[3]));
-  }
-  return make(/* glsl */`
-    uniform vec3 uBase; uniform vec3 uSX[6]; uniform vec3 uSC[6]; uniform float uRough;
-    void main() {
-      vec3 N = vec3(0, 1, 0);
-      float n = vnoise(vW.xz * .55) * .6 + vnoise(vW.xz * 2.3) * .4;
-      vec3 c = shadeToon(uBase * (.7 + .6 * n), N, vW, 1.0, 0.0);
-      float puddle = smoothstep(.42, .62, vnoise(vW.xz * .09 + 4.0) + .15 * vnoise(vW.xz * .4));
-      for (int i = 0; i < 6; i++) {
-        vec2 src = uSX[i].xy;                    // light position on the floor plane (x, z)
-        float w = uSX[i].z;
-        vec2 toCam = normalize(cameraPosition.xz - src);
-        vec2 rel = vW.xz - src;
-        float along = dot(rel, toCam);
-        float across = dot(rel, vec2(-toCam.y, toCam.x)) + (vnoise(vec2(along * 1.6, float(i)) + uTime * .8) - .5) * w * 1.4 * uRough;
-        float s = exp(-across * across / (w * w)) * smoothstep(-2.0, 1.0, along) * exp(-max(along, 0.0) * .03);
-        s *= .35 + .65 * step(.35, vnoise(vec2(along * 3.0, across * .6)));
-        c += uSC[i] * s * (.25 + .9 * puddle);
-      }
-      c *= 1.0 - .35 * smoothstep(.75, .8, vnoise(vW.xz * 1.4));   // grime blots
-      oColor = vec4(fogged(c, vW, 1.0), 0.0);
-      writeND(vW, N);
-    }`, { uBase: { value: col(base) }, uSX: { value: x }, uSC: { value: c }, uRough: { value: rough } });
 }
 
 // Soft round particles (sparks, dust, rain glints) driven from a Points buffer.

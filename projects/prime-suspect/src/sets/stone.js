@@ -1,4 +1,4 @@
-// The two locks, cut from engraved number stone: RSA-896 (which comes apart) and RSA-2048.
+// The vault tower: engraved number stone, cut along a jagged seam so it can come apart.
 import * as THREE from 'three';
 import { labelTexture, numberStone } from './art.js';
 import { custom, neon, screen, toon } from '../gfx/materials.js';
@@ -60,39 +60,4 @@ export function monolith(w, h, d, o = {}) {
   g.add(L, R);
   const name = put(g, new THREE.PlaneGeometry(w * .72, w * .2), screen(labelTexture('RSA-896', { w: 1024, h: 284, color: '#ffffff', bg: '#1a0636', border: '#ff2bb0', glowCol: '#ff2bb0' }), { intensity: 1.15, scan: .1, fog: 0 }), [0, w * .82, d / 2 + 1.2]);
   return { g, L, R, mat, name, w, h, d };
-}
-
-// Black stone ziggurat of digits, rim-lit red: RSA-2048. Origin at the foot.
-export function colossus() {
-  const tex = numberStone({ base: '#12040f', glyph: '#7a1030', hot: '#ff6a7a', seed: 2048, cell: 34 });
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  const mat = custom(/* glsl */`
-    uniform sampler2D uMap; uniform float uPulse;
-    void main() {
-      vec3 N = normalize(vN);
-      vec2 uv = abs(vLN.z) > .5 ? vL.xy : vL.zy;
-      uv = vec2(uv.x / 78.0, (vW.y) / 190.0);
-      vec3 base = texture(uMap, uv).rgb;
-      vec3 c = shadeToon(base, N, vW, .8, 0.0);
-      float hot = smoothstep(.35, .75, base.r);
-      c += base * hot * (.6 + .5 * sin(uTime * 2.0 + uv.y * 30.0)) * 1.5 + base * .35;
-      float scan = exp(-pow(fract(vW.y / 200.0 - uTime * .22) - .5, 2.0) * 900.0);
-      c += vec3(.8, .05, .2) * scan * (.25 + hot) * uPulse;
-      oColor = vec4(fogged(c, vW, .75), 0.0);
-      writeND(vW, N);
-    }`, { uMap: { value: tex }, uPulse: { value: 1 } });
-  const g = new THREE.Group();
-  const trim = neon('#ff1f4f', 1.8, { fog: .25 }), edge = neon('#c0103c', 1.3, { fog: .3 });
-  const rib = toon('#10030c', { rim: .3 });
-  const tiers = [[150, 44, 56, 0], [118, 62, 48, 44], [86, 80, 40, 106], [56, 70, 32, 186], [30, 56, 22, 256], [10, 40, 8, 312]];
-  for (const [w, h, d, y] of tiers) {
-    box(g, [w, h, d], mat, [0, y + h / 2, 0]);
-    box(g, [w + 1, 1.4, d + 1], trim, [0, y + h, 0]);
-    for (const s of [-1, 1]) {
-      box(g, [1.1, h, 1.1], edge, [s * w / 2, y + h / 2, d / 2]);
-      box(g, [w * .07, h * 1.04, 3], rib, [s * w * .27, y + h / 2, d / 2 + 1]);
-    }
-  }
-  put(g, new THREE.PlaneGeometry(76, 20), screen(labelTexture('RSA-2048', { w: 1024, h: 272, color: '#ffe8ec', bg: '#2a0310', border: '#ff1f4f', glowCol: '#ff1f4f' }), { intensity: 1.15, scan: .15, fog: .2 }), [0, 58, 29.4]);
-  return { g, mat };
 }

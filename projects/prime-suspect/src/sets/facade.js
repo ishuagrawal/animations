@@ -165,6 +165,7 @@ export function facadeMat(o = {}) {
       vec3 wallCol = mix(uDark, uLight, lit);
       wallCol = mix(wallCol, uLight * 1.12, smoothstep(.72, .78, sun));
       vec3 c;
+      float pw = power(vW);
       if (roof) {
         vec2 q = vW.xz;
         float panel = h21(floor(q / 3.2) + seed);
@@ -174,7 +175,7 @@ export function facadeMat(o = {}) {
         vec2 e = (abs(vL.xz) - .5) * vScale.xz;
         float rim = smoothstep(-1.3, -.9, max(e.x, e.y));
         c = mix(c, uDuo > .5 ? uLight * 1.1 : uLight * 1.5, rim);
-        c += uWin[acc] * smoothstep(-.35, -.2, max(e.x, e.y)) * step(.6, h21(vec2(seed, 5.0))) * 1.3 * uGlow;
+        c += uWin[acc] * smoothstep(-.35, -.2, max(e.x, e.y)) * step(.6, h21(vec2(seed, 5.0))) * 1.3 * uGlow * pw;
       } else {
         float u = abs(vLN.x) > .5 ? vW.z : vW.x;
         float v = vW.y;
@@ -184,7 +185,7 @@ export function facadeMat(o = {}) {
         float px = max(fwidth(uv.x), fwidth(uv.y)) * 512.0;       // texels per screen pixel
         float isWin = step(.5, id);
         vec2 tileId = floor(uv);
-        float on = step(h31(vec3(id, tileId.x * 3.1 + seed, tileId.y * 5.7)), uLit);
+        float on = step(h31(vec3(id, tileId.x * 3.1 + seed, tileId.y * 5.7)), uLit * pw);
         vec3 wc = uWin[int(mod(id < .5 ? 0.0 : (h21(vec2(id, seed)) < .65 ? float(acc) : floor(h21(vec2(id, 3.0)) * 4.0)), 4.0))];
         if (uDuo > .5) {
           vec3 ink = mix(uLine, wallCol, smoothstep(.14, .42, val));
@@ -198,18 +199,18 @@ export function facadeMat(o = {}) {
           c = mix(base, pane, isWin);
         }
         vec3 nc = uWin[int(mod(vInfo.z + 1.0 + floor(h21(vec2(floor(uv.x * 4.0), seed)) * 3.0), 4.0))];
-        c = mix(c, nc * 1.7 * uGlow, neon);
+        c = mix(c, nc * 1.7 * uGlow, neon * pw);
         // far away the drawing melts into its average so it never crawls
         float far = clamp((px - 4.0) / 8.0, 0.0, 1.0);
         float cellOn = step(h31(vec3(floor(uv * vec2(8.0, 10.0)), seed)), uLit * .75);
         // distant windows gather into floor lines instead of a checkerboard
         float rowOn = step(.45, h21(vec2(floor(uv.y * 10.0), seed))) * (.55 + .45 * step(.3, fract(uv.y * 10.0)));
-        float lights = uFarWin < .5 ? rowOn * .5 + cellOn * .7 : cellOn;
+        float lights = (uFarWin < .5 ? rowOn * .5 + cellOn * .7 : cellOn) * pw;
         vec3 avg = uDuo > .5 ? wallCol * .82 : wallCol * .8 + uWin[acc] * lights * uFarWin * uBoost;
         c = mix(c, avg, far);
         // corner shadow and ledge light
         float edge = (abs(vLN.x) > .5 ? (.5 - abs(vL.z)) * vScale.z : (.5 - abs(vL.x)) * vScale.x);
-        c = mix(c, uDuo > .5 ? uLight * 1.15 : wc * 1.5 * uGlow, (1.0 - smoothstep(.12, .12 + px * .03, edge)) * step(.55, h21(vec2(seed, 21.0))));
+        c = mix(c, uDuo > .5 ? uLight * 1.15 : wc * 1.5 * uGlow, (1.0 - smoothstep(.12, .12 + px * .03, edge)) * step(.55, h21(vec2(seed, 21.0))) * pw);
         c = mix(c, uLine, (1.0 - smoothstep(.5, .7, edge)) * smoothstep(.12, .3, edge) * .6);
       }
       // hatching in the unlit faces
@@ -217,6 +218,7 @@ export function facadeMat(o = {}) {
         float h = step(.7, fract((gl_FragCoord.x - gl_FragCoord.y) / 7.0));
         c *= 1.0 - h * .12;
       }
+      c *= mix(vec3(.5, .55, .75), vec3(1.0), pw);
       oColor = vec4(fogged(c, vW, 1.0), 0.0);
       writeND(vW, N);
     }`, {

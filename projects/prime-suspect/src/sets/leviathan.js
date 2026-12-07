@@ -43,6 +43,13 @@ export function auroraSky() {
       vec2 f = fract(bp) - .5 - (vec2(h21(floor(bp)), h21(floor(bp) + 7.0)) - .5) * .7;
       float big = step(.9, h21(floor(bp) + 11.0)) * (exp(-abs(f.x) * 90.0 - abs(f.y) * 14.0) + exp(-abs(f.y) * 90.0 - abs(f.x) * 14.0));
       c += big * smoothstep(.16, .4, y) * (.6 + .4 * sin(uTime * 3.0 + h21(floor(bp)) * 40.0));
+      // first light
+      vec3 day = mix(vec3(1.18, .78, .42), vec3(1.0, .5, .55), smoothstep(-.02, .12, y));
+      day = mix(day, vec3(.45, .4, .78), smoothstep(.1, .34, y));
+      day = mix(day, vec3(.13, .2, .52), smoothstep(.3, .75, y));
+      day = mix(day, vec3(1.25, .98, .72), band * .75);
+      day += vec3(.5, .34, .14) * exp(-abs(y) * 9.0) * pow(max(dot(normalize(d.xz), normalize(vec2(.5, -1.0))), 0.0), 7.0);
+      c = mix(c, day, uDawn);
       // the alarm: the same sky printed in reds
       float lum = dot(c, vec3(.3, .5, .2));
       c = mix(c, vec3(lum * 2.4, lum * .28, lum * .55), uHot);
@@ -89,6 +96,11 @@ vec3 cloudInk(float l) {
   c = mix(c, vec3(.36, .22, .6), smoothstep(.48, .55, l));
   c = mix(c, vec3(.68, .38, .66), smoothstep(.72, .78, l));
   c = mix(c, vec3(1.0, .72, .74), smoothstep(.9, .93, l));
+  vec3 d = mix(vec3(.3, .15, .42), vec3(.55, .25, .52), smoothstep(.22, .29, l));
+  d = mix(d, vec3(.9, .44, .5), smoothstep(.48, .55, l));
+  d = mix(d, vec3(1.15, .72, .48), smoothstep(.72, .78, l));
+  d = mix(d, vec3(1.3, 1.08, .78), smoothstep(.9, .93, l));
+  c = mix(c, d, uDawn);
   float lum = dot(c, vec3(.3, .5, .2));
   return mix(c, vec3(lum * 1.9, lum * .26, lum * .52), uHot);
 }`;

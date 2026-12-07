@@ -115,7 +115,7 @@ function giantKey(h, mat, trim) {
   return g;
 }
 
-export function dataFalls() {
+export function dataFalls(o = {}) {
   const group = new THREE.Group();
   const r = rng(515);
   const updates = [];
@@ -225,6 +225,7 @@ export function dataFalls() {
   const stone = toon('#191452', { rim: .7 });
   const bridges = [[-124, 6], [-236, -72], [-392, -24], [-548, 38], [-668, -86]];
   bridges.forEach(([z, y], bi) => {
+    if (z === o.without) return;
     const hw = halfWidth(y) + 12;
     const parts = [new THREE.BoxGeometry(hw * 2, 1.5, 7).translate(0, y, z)];
     const N = 22, sag = 20;
