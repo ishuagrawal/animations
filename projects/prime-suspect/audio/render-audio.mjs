@@ -1,452 +1,476 @@
-// The score and every sound effect, cut to the same timeline as the picture.
+// The soundtrack: recorded loops and effects that ship with GarageBand and iMovie, arranged on the
+// picture's own clock (src/timeline.js) and mixed here. Nothing is synthesised.
 //   node audio/render-audio.mjs  ->  out/audio.wav
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DURATION, shot } from '../src/timeline.js';
-import { Biquad, Mix, SR, wav } from './synth.mjs';
+import { BPM, DURATION, shot } from '../src/timeline.js';
 
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'out');
-const m = new Mix(DURATION + .05);
-const S = .125;                                      // one sixteenth at 120 BPM
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SR = 48000;
+const BEAT = 60 / BPM;
+const LOOPS = '/Library/Audio/Apple Loops/Apple';
+const IMOVIE = '/Applications/iMovie.app/Contents/Resources';
+const N = Math.ceil((DURATION + .1) * SR);
+
+// ---------------------------------------------------------------- sources
+const loop = (name, pack = '01 Hip Hop') => `${LOOPS}/${pack}/${name}.caf`;
+const mv = name => `${IMOVIE}/iMovie Sound Effects/${name}.mp3`;
+const il = name => `${IMOVIE}/iLife Sound Effects/${name}.caf`;
+
+const cache = new Map();
+// decode to stereo float, optionally pitched (semitones) and time-stretched (tempo ratio)
+function load(file, { st = 0, tempo = 1 } = {}) {
+  const key = `${file}|${st}|${tempo}`;
+  if (cache.has(key)) return cache.get(key);
+  if (!fs.existsSync(file)) throw new Error(`missing sound: ${file}\nInstall GarageBand (with its Apple Loops) and iMovie from the App Store.`);
+  const p = Math.pow(2, st / 12);
+  const filters = ['aresample=48000'];
+  if (st) filters.push(`asetrate=${Math.round(SR * p)}`, 'aresample=48000');
+  const t = tempo / p;
+  if (Math.abs(t - 1) > 1e-3) filters.push(...(t < .5 ? ['atempo=.5', `atempo=${(t / .5).toFixed(5)}`] : [`atempo=${t.toFixed(5)}`]));
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-af', filters.join(','), '-ac', '2', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 29 });
+  const x = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
+  const n = x.length / 2;
+  const L = new Float32Array(n), R = new Float32Array(n);
+  let peak = 1e-6;
+  for (let i = 0; i < n; i++) { L[i] = x[i * 2]; R[i] = x[i * 2 + 1]; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
+  const norm = .8 / peak;                       // every source starts at the same ceiling
+  for (let i = 0; i < n; i++) { L[i] *= norm; R[i] *= norm; }
+  const clip = { L, R, n };
+  cache.set(key, clip);
+  return clip;
+}
+
+// ---------------------------------------------------------------- mixer
+const bus = () => [new Float32Array(N), new Float32Array(N)];
+const MUSIC = bus(), SFX = bus(), AMB = bus(), SEND = bus();
+const duck = new Float32Array(N).fill(1);
+
+class Low {
+  constructor(f) { this.a = 1 - Math.exp(-2 * Math.PI * f / SR); this.y = 0; this.z = 0; }
+  run(x) { this.y += this.a * (x - this.y); this.z += this.a * (this.y - this.z); return this.z; }
+}
+
+// Place a clip. at: seconds on the film clock. from: offset into the clip. dur: how long.
+function put(dest, clip, at, o = {}) {
+  const { gain = 1, pan = 0, from = 0, dur = null, fadeIn = .004, fadeOut = .03, lp = 0, hp = 0, rev = 0 } = o;
+  const start = Math.round(at * SR);
+  const off = Math.round(from * SR);
+  const len = Math.min(dur === null ? clip.n - off : Math.round(dur * SR), clip.n - off);
+  const gl = gain * Math.min(1, 1 - pan), gr = gain * Math.min(1, 1 + pan);
+  const lpl = lp ? new Low(lp) : null, lpr = lp ? new Low(lp) : null;
+  const hpl = hp ? new Low(hp) : null, hpr = hp ? new Low(hp) : null;
+  const fi = Math.max(1, fadeIn * SR), fo = Math.max(1, fadeOut * SR);
+  for (let i = 0; i < len; i++) {
+    const j = start + i, k = off + i;
+    let l = clip.L[k], r = clip.R[k];
+    if (lpl) { l = lpl.run(l); r = lpr.run(r); }
+    if (hpl) { l -= hpl.run(l); r -= hpr.run(r); }
+    if (j < 0 || j >= N) continue;
+    const env = Math.min(1, i / fi) * Math.min(1, (len - i) / fo);
+    l *= gl * env; r *= gr * env;
+    dest[0][j] += l; dest[1][j] += r;
+    if (rev) { SEND[0][j] += l * rev; SEND[1][j] += r * rev; }
+  }
+}
+
+// a bar-aligned loop: plays between two film beats, restarting every `beats` from its anchor downbeat
+function stem(file, beats, a, b, gain, o = {}) {
+  const { st = 0, bpm = 97, fadeIn = .08, fadeOut = .25, lp = 0, hp = 0, rev = .06, pan = 0, anchor = a } = o;
+  const clip = load(file, { st, tempo: BPM / bpm });
+  const len = beats * BEAT;
+  const t0 = a * BEAT, t1 = b * BEAT;
+  for (let s = anchor * BEAT; s < t1 - .02; s += len) {
+    const from = Math.max(0, t0 - s), to = Math.min(len, t1 - s);
+    if (to - from <= 0) continue;
+    const first = s + from <= t0 + .001, last = s + to >= t1 - .001;
+    put(MUSIC, clip, s + from, { gain, pan, from, dur: to - from, fadeIn: first ? fadeIn : .012, fadeOut: last ? fadeOut : .012, lp, hp, rev });
+  }
+}
+const cn = (part, a, b, gain, o) => stem(loop(`City Nights ${part}`), 16, a, b, gain, o);
+
+// push the music down briefly so a big hit reads
+function dip(t, amount = .55, hold = .12, release = .5) {
+  const a = Math.round(t * SR), h = Math.round(hold * SR), r = Math.round(release * SR);
+  for (let i = -480; i < h + r; i++) {
+    const j = a + i;
+    if (j < 0 || j >= N) continue;
+    const k = i < 0 ? (i + 480) / 480 : i < h ? 1 : 1 - (i - h) / r;
+    duck[j] = Math.min(duck[j], 1 - amount * k);
+  }
+}
+
 const at = id => shot(id).t0;
-const end = id => shot(id).t0 + shot(id).dur;
+const beatOf = id => shot(id).beat;
+// an effect starting at film time t
+const fx = (file, t, gain, o = {}) => put(SFX, load(file, { st: o.st || 0 }), t, { gain, rev: .12, ...o });
+const amb = (file, t, gain, o = {}) => put(AMB, load(file), t, { gain, fadeIn: 1, fadeOut: 1, ...o });
+// an effect whose loudest instant (at `peak` seconds into the file) lands on t
+const hitOn = (file, peak, t, gain, o = {}) => fx(file, t - (peak - (o.from || 0)) / Math.pow(2, (o.st || 0) / 12), gain, o);
+const boom = (t, gain = 1) => {
+  fx(il('Booms/Alien Impact'), t, .85 * gain, { rev: .3, dur: 3.2, fadeOut: 1.4 });
+  fx(il('Booms/Slamming Metal Lid'), t, .45 * gain, { st: -5 });
+  fx(mv('Ambient Hit'), t - .02, .5 * gain, { st: -7, lp: 900 });
+  dip(t, .7 * Math.min(1, gain), .16, .7);
+};
+const brassHit = (t, gain) => fx(loop('Epoch Orchestra Hits'), t, gain, { st: 6, dur: 1.5, fadeOut: .7, rev: .4 });
+const whoosh = (t, gain = .5, o = {}) => hitOn(mv('Sweep Motion'), 1.1, t, gain, o);
+const choir = (a, b, gain, o = {}) => stem(loop('City of Angeles Choir'), 8, a, b, gain, { bpm: 90, rev: .45, fadeIn: .8, fadeOut: 1, ...o });
+const longing = (n, a, b, gain, o = {}) => stem(loop(`Longing Strings 0${n}`), 16, a, b, gain, { st: -5, bpm: 82, rev: .35, fadeIn: .9, fadeOut: .8, ...o });
+const piano = (a, b, gain, o = {}) => stem(loop('Find Strength Piano'), 42.667, a, b, gain, { st: -2, bpm: 96 * 73 / 72, rev: .3, ...o });
 
-// ---------------------------------------------------------------- recurring parts
-// Half-time trap bar: kick, clap on three, rolling hats.
-function groove(start, dur, o = {}) {
-  const { hats = true, kicks = [0, 7, 10], clap = true, roll = true, level = 1, busy = false } = o;
-  const steps = Math.floor(dur / S + .01);
-  for (let i = 0; i < steps; i++) {
-    const t = start + i * S, p = i % 16, bar = Math.floor(i / 16);
-    if (kicks.includes(p)) m.kick(t, { gain: .92 * level });
-    if (clap && p === 8) { m.clap(t, { gain: .5 * level }); m.snare(t, { gain: .42 * level }); }
-    if (busy && (p === 4 || p === 15)) m.snare(t, { gain: .18 * level, decay: .06 });
-    if (hats && (p % 2 === 0 || busy)) m.hat(t, { gain: (p % 4 === 0 ? .16 : .1) * level, pan: p % 4 === 2 ? .45 : .15 });
-    if (hats && roll && ((p === 13 && bar % 2 === 0) || (p === 15 && bar % 2 === 1))) for (let k = 0; k < 4; k++) m.hat(t + k * S / 3, { gain: .07 * level * (1 + k * .25), pan: -.35 + k * .2 });
-  }
-}
-const THEME = [[0, 'D4', 3], [3, 'F4', 3], [6, 'E4', 2], [8, 'A3', 4], [12, 'C4', 2], [14, 'D4', 2]];
-function theme(start, o = {}) {
-  const { gain = .12, up = 0, bright = 2800, stabs = true, bars = 1, until = 99 } = o;
-  const shift = n => up ? n.replace(/\d/, d => String(Number(d) + up)) : n;
-  for (let b = 0; b < bars; b++) for (const [p, n, len] of THEME) {
-    const t = start + b * 2 + p * S;
-    if (t - start >= until) continue;
-    m.lead(t, shift(n), len * S * .9, { gain, bright });
-    if (stabs && (p === 0 || p === 8)) m.stab(t, p === 0 ? ['D3', 'A3', 'F4'] : ['A2', 'E3', 'C4'], .22, { gain: gain * .85, peak: 5200 });
-  }
-}
-const BASS = [[0, 'D1', 6], [7, 'D1', 3], [10, 'F1', 2], [12, 'C1', 4]];
-const FREQ = { D1: 36.7, F1: 43.65, C1: 32.7, Bb0: 29.14, A0: 27.5, G1: 49, E1: 41.2 };
-function bass(start, dur, o = {}) {
-  const { gain = .52, line = BASS } = o;
-  for (let b = 0; b * 2 < dur - .01; b++) for (const [p, n, len] of line) {
-    const t = b * 2 + p * S;
-    if (t >= dur - .05) continue;
-    const l = Math.min(len * S, dur - t);
-    m.sub(start + t, FREQ[n], l, { gain, slide: p === 12 ? FREQ.D1 : null });
-  }
-}
-const type = (t, text) => m.typing(t, text.length);
-const pop = t => { m.rim(t, { gain: .22, f: 1250 }); m.whoosh(t - .06, .12, { gain: .12, from: 900, to: 3000 }); };
-const slam = (t, g = 1) => { m.impact(t, { gain: .55 * g, size: .6 }); m.clap(t, { gain: .4 * g }); };
-const hit = t => { m.snare(t, { gain: .5, decay: .05, tone: 150 }); m.zap(t, .12, { gain: .16 }); };
+// ================================================================ the cue sheet
+let T, B;
 
-// ---------------------------------------------------------------- 1. the ledge
-{
-  const t = at('rooftop');
-  m.air(t, 3.2, { gain: .2, f: 420, rate: .22, depth: .7, fade: .5 });
-  m.air(t, 3, { gain: .03, f: 3800, type: 'bp', q: .5, rate: .5 });
-  m.drone(t, 'D2', 2.8, { gain: .13, a: 1.2 });
-  m.siren(t + .2, 2.4, { gain: .045, rate: .45 });
-  for (const b of [.25, 1.25, 2.25]) { m.kick(t + b, { gain: .5, f0: 90, f1: 40, decay: .18 }); m.kick(t + b + .22, { gain: .32, f0: 80, f1: 38, decay: .14 }); }
-  for (const [d, n] of [[.5, 'A5'], [1.0, 'F5'], [1.375, 'E5'], [1.75, 'D5']]) m.bell(t + d, n, { gain: .09, decay: .7, rev: .8 });
-  type(t + .35, 'LATE NOVEMBER 2026');
-  pop(t + 1.35);
-  m.metal(t + 2.05, { gain: .08, f: 2100, decay: .2, scrape: .6 });
-  m.whoosh(t + 1.95, .45, { gain: .2, from: 500, to: 2600 });
-  m.riser(t + 2.1, .9, { gain: .2 });
+// ---------- the city at night
+T = at('overlook'); B = beatOf('overlook');
+cn('Electric Piano', B, beatOf('eyes'), .42, { lp: 2400, fadeIn: 3, rev: .25 });
+cn('Strings', B + 4, beatOf('eyes'), .2, { fadeIn: 2.5, anchor: B });
+amb(il('Ambience/Concrete Jungle'), 0, .2, { dur: at('eyes'), fadeIn: 2, fadeOut: .3 });
+amb(mv('City Night Crowd'), 0, .1, { dur: at('eyes'), fadeIn: 2, fadeOut: .3 });
+for (let i = 0; i < 20; i++) fx(il('Sci-Fi/Computer Data 01'), T + .9 + i * .045, .035, { hp: 2000, dur: .05 });
+fx(il('Stingers/Soft Pulsing Accent'), T + 5.0, .18, { st: 3 });
+
+// ---------- the rumour takes the screens
+T = at('rumor');
+cn('Bass', beatOf('rumor'), beatOf('eyes'), .3, { lp: 500, fadeIn: 1 });
+put(MUSIC, load(mv('Drone Dark Suspense 1')), T, { gain: .38, dur: at('title') - T, fadeIn: 2, fadeOut: .05 });
+for (let i = 0; i < 16; i++) {
+  const t = T + .35 + (i / 16) * 2.1;
+  fx(il('Sci-Fi/Computer Data 03'), t, .12 + i * .012, { st: i - 6, pan: Math.sin(i * 2.3) * .7, dur: .3 });
+  if (i % 3 === 0) fx(il('Stingers/Electro Beep Accent 03'), t, .14 + i * .008, { st: i / 3, pan: Math.cos(i) * .5, dur: .6 });
 }
-// ---------------------------------------------------------------- 2. every screen
-{
-  const t = at('rumor');
-  const when = [0, .22, .44, .72, .97, 1.2, 1.32, 1.44, 1.5, 1.56];
-  const pings = ['D5', 'F5', 'G5', 'A5', 'C6', 'D6', 'Eb6', 'F6', 'G6', 'A6'];
-  m.impact(t, { gain: .6, size: .7 });
-  when.forEach((w, i) => {
-    m.bell(t + w, pings[i], { gain: .15, ratio: 2, index: 1.2, decay: .12, pan: (i % 2 ? .6 : -.6) });
-    m.bell(t + w + .07, pings[i], { gain: .08, ratio: 2, index: 1, decay: .1, pan: (i % 2 ? .6 : -.6) });
-    m.glitch(t + w, .1, { gain: .15 });
-    if (i < 6) { m.stab(t + w, ['D3', 'Ab3', 'D4'], .08, { gain: .13, peak: 5200 }); m.kick(t + w, { gain: .55 }); }
+fx(il('Sci-Fi/Alarm'), T + 1.6, .1, { dur: 1.9, fadeIn: 1, fadeOut: .5, lp: 3000 });
+fx(il('Stingers/Electro Static Accent 01'), T + 2.5, .25, { dur: 1.1 });
+
+// ---------- the eyes: everything stops but his heart
+T = at('eyes');
+fx(mv('Heartbeat'), T, .9, { from: .05, dur: at('title') - T, rev: .05 });
+hitOn(il('Booms/Booming Reverse 02'), 1.82, at('title'), .45, { dur: 1.85 });
+
+// ---------- title
+T = at('title');
+boom(T + .08, .8); brassHit(T + .08, .7);
+boom(T + .33, 1); brassHit(T + .33, .75);
+hitOn(mv('Title Flange Sweep Hit'), 1.56, T + .33, .5);
+
+// ---------- the leap: the drums arrive
+T = at('dive'); B = beatOf('dive');
+cn('Beat', B, beatOf('falls'), .92);
+cn('Bass', B, beatOf('falls'), .75);
+cn('Brass 01', B + 4, beatOf('falls'), .46, { anchor: B });
+whoosh(T + .6, .6); whoosh(T + 2.6, .55, { st: -3, pan: -.5 });
+hitOn(mv('Jet Fly By'), 1.83, T + 3.1, .22, { from: .6, dur: 3, fadeOut: 1 });
+fx(il('Stingers/Electro Static Accent 03'), T + 2.5, .16, { dur: .5 });
+whoosh(T + 4.75, .55);
+
+// ---------- the Data Falls: wide open
+T = at('falls'); B = beatOf('falls');
+cn('Beat', B, B + 11, .78, { fadeOut: .5 });
+cn('Bass', B, B + 11, .66, { fadeOut: .5 });
+cn('Electric Piano', B, B + 12, .5);
+cn('Trumpet Lead', B + 4, B + 12, .42, { anchor: B, rev: .3, fadeOut: .8 });
+cn('Strings', B + 4, B + 12, .36, { anchor: B, rev: .25, fadeOut: .8 });
+choir(B + 4, B + 12, .34);
+amb(il('Ambience/Big Waterfall'), T - .3, .36, { dur: 8, fadeIn: .8, fadeOut: .9 });
+fx(il('Stingers/Ethereal Accents'), T + 1.5, .34);
+whoosh(T + 1.45, .35);
+hitOn(il('Stingers/Electric Fly By 02'), 1.79, T + 5.3, .34, { dur: 3.4, fadeOut: 1.2 });
+whoosh(T + 6.9, .65, { st: -2 });
+hitOn(il('Booms/Booming Reverse 01'), 1.89, at('leviathan') + .05, .24, { dur: 1.95, lp: 2500 });
+
+// ---------- the leviathan: no drums, just size
+T = at('leviathan'); B = beatOf('leviathan');
+amb(il('Sci-Fi/Star Drive Rumble'), T, .08, { dur: 8, lp: 240 });
+piano(B, beatOf('arrive'), .32, { fadeIn: .6 });
+longing(1, B, beatOf('arrive'), .42);
+longing(2, B + 5, beatOf('arrive'), .36, { anchor: B });
+choir(B + 5, beatOf('arrive'), .44, { fadeIn: 2.4 });
+fx(il('Stingers/Soft Pulsing Accent'), T + .8, .32, { rev: .6 });
+fx(mv('Whale Sounds'), T + 1.1, .55, { rev: .55 });
+fx(mv('Bell Transition'), T + 2.0, .5, { rev: .5 });
+fx(mv('Whale Sounds'), T + 4.7, .42, { st: -4, rev: .65, dur: 3.6, fadeOut: 1 });
+whoosh(T + 4.4, .18, { st: -9, lp: 900 });
+fx(il('Stingers/Gliss Arpeggios 02'), T + 5.6, .14, { rev: .6 });
+
+// ---------- arrival
+T = at('arrive'); B = beatOf('arrive');
+cn('Strings', B, beatOf('swarm'), .48);
+cn('Bass', B + 2, beatOf('swarm'), .42, { anchor: B, lp: 700 });
+whoosh(T + .7, .3);
+fx(il('Booms/Slamming Metal Lid'), T + .78, .38, { st: -8, lp: 1400 });
+fx(mv('Ambient Hit'), T + .78, .42, { st: -5 });
+
+// ---------- subagents: every doubling gets a higher note
+T = at('swarm'); B = beatOf('swarm');
+cn('Beat', B, beatOf('impact'), .74, { fadeIn: .02, fadeOut: .03 });
+cn('Bass', B, beatOf('impact'), .64, { fadeOut: .03 });
+cn('Electric Piano', B + 2, beatOf('impact'), .42, { anchor: B });
+cn('Brass 02', B + 6, beatOf('impact'), .5, { anchor: B, fadeOut: .03 });
+cn('Strings', B + 6, beatOf('impact'), .3, { anchor: B, fadeOut: .03 });
+fx(il('Stingers/Electro Beep Accent 03'), T + .62, .3);
+const rise = [0, 2, 3, 5, 7, 10, 12, 14, 15];
+[1.0, 1.42, 1.8, 2.14, 2.45, 2.74, 3.0, 3.24, 3.46].forEach((t, i) => {
+  fx(il('Sci-Fi/Computer Data 01'), T + t, .22 + i * .012, { st: rise[i], pan: (i % 2 ? .5 : -.5), dur: .35 });
+  fx(mv('Golf Putt in Cup'), T + t, .13, { st: rise[i] - 5, from: 1.12, dur: .2 });
+});
+for (let i = 0; i < 34; i++) fx(il('Sci-Fi/Computer Data 03'), T + 3.6 + i * .09, .05 + i * .002, { st: (i * 5) % 12, pan: Math.sin(i * 1.7) * .8, dur: .12, hp: 900 });
+hitOn(il('Booms/Booming Reverse 02'), 1.82, at('impact') + .62, .6, { dur: 1.84 });
+
+// ---------- all at once
+T = at('impact');
+boom(T + .62, 1.15); brassHit(T + .62, .85);
+fx(il('Booms/Synth Zap Impact'), T + .62, .6);
+fx(il('Booms/Slamming Metal Lid'), T + .62, .7, { st: 2 });
+whoosh(T + .55, .45, { st: 4 });
+
+// ---------- open, and what is behind it
+T = at('split'); B = beatOf('split');
+stem(loop('Rise Up Strings and Brass'), 16, B, B + 4, .62, { st: -2, bpm: 81, rev: .3, fadeOut: 1.4 });
+fx(il('Booms/Booming Rumble'), T - .1, .6);
+fx(il('Booms/Slamming Metal Lid'), T + .56, .3, { st: 5 });
+fx(il('Booms/Slamming Metal Lid'), T + .78, .3, { st: 8 });
+fx(il('People/Arena Crowd Cheer'), T + .7, .22, { dur: 1.9, fadeIn: .2, fadeOut: 1, st: 5 });
+put(MUSIC, load(mv('Drone Dark Suspense 2')), T + 1.4, { gain: .5, from: 1, dur: at('tink') - T - 1.4, fadeIn: 1.8, fadeOut: .1 });
+
+// ---------- the big one
+T = at('colossus');
+brassHit(T + .02, .75); boom(T + .02, .6);
+brassHit(T + 1.875, .55);
+fx(il('Animals/Brontosaurus Wail'), T + .9, .3, { st: -9, rev: .6 });
+fx(il('Booms/Booming Rumble'), T + 1.6, .4, { st: -5 });
+cn('Bass', beatOf('colossus'), beatOf('tink'), .34, { lp: 220 });
+
+// ---------- tink
+T = at('tink');
+for (let i = 0; i < 5; i++) fx(il('Foley/Footsteps'), T + i * .11, .45, { from: .26, dur: .1, st: 5 });
+whoosh(T + .86, .45, { st: 5 });
+fx(mv('Bell-like thing'), T + .9, .5, { st: 12, dur: .9, fadeOut: .5, rev: .45 });
+fx(mv('Clank'), T + .89, .22, { st: 12 });
+fx(mv('Clank'), T + 1.27, .55, { st: -3 });
+fx(mv('Ambient Hit'), T + 2.12, .62, { st: -9, lp: 700 });
+fx(mv('Cartoon Boing'), T + 2.14, .16, { st: -5 });
+
+// ---------- /rewind, then everyone
+T = at('rewind'); B = beatOf('rewind');
+fx(il('Machines/Tape Rewinding 03'), T, .75, { dur: 1.38, rev: .05 });
+fx(il('Machines/Tape Rewinding 02'), T + .1, .4);
+fx(il('Stingers/Short Accent'), T + 1.36, .45);
+cn('Beat', B + 2.8, B + 4.32, .7, { anchor: B + 2, fadeOut: .02 });
+cn('Bass', B + 2.8, B + 4.32, .7, { anchor: B + 2, fadeOut: .02 });
+for (let i = 0; i < 44; i++) fx(il('Foley/Footsteps'), T + 1.7 + i * .022 + (i % 5) * .006, .1 + i * .004, { from: .26, dur: .09, st: 3 + (i % 7), pan: Math.sin(i * 2.1) * .8 });
+hitOn(il('Booms/Booming Reverse 01'), 1.89, T + 2.7, .36, { from: .9, dur: 1.0 });
+fx(mv('Bell-like thing'), T + 2.7, .9, { st: 5, rev: .6 });
+fx(mv('Clank'), T + 2.7, .6, { st: 4 });
+boom(T + 2.7, .75);
+fx(mv('Cartoon Tumble Down'), T + 2.86, .4);
+
+// ---------- still standing
+T = at('standing');
+amb(mv('Clock Tick'), T + .7, .22, { dur: 1.8, fadeIn: .1 });
+fx(mv('Clank'), T + .22, .3, { st: 9 });
+fx(il('Foley/Door Vault Closing'), T + .52, .6, { from: .3, dur: 1.8, fadeOut: 1.2, rev: .35 });
+cn('Electric Piano', beatOf('standing') + 1, beatOf('lattice'), .22, { lp: 1500, anchor: beatOf('standing') });
+
+// ---------- the new lock
+T = at('lattice'); B = beatOf('lattice');
+stem(loop('Evolving Space Synth', '07 Chillwave'), 16, B, beatOf('thinking'), .42, { st: -5, bpm: 100, rev: .4, fadeIn: 1.2 });
+stem(loop('Pumping Layers Vox', '07 Chillwave'), 8, B + 2, beatOf('thinking'), .2, { bpm: 100, rev: .5, fadeIn: 1.5, anchor: B });
+for (let i = 0; i < 7; i++) fx(il('Foley/Footsteps'), T + .6 + i * .28, .24, { from: .26, dur: .16, st: 2, rev: .4 });
+fx(il('Stingers/Gliss Arpeggios 02'), T + 3.2, .5, { rev: .55 });
+fx(il('Stingers/Ethereal Accents'), T + 3.2, .45, { rev: .5 });
+fx(mv('Bell-like thing'), T + 3.2, .22, { st: 7, rev: .7 });
+
+// ---------- extended thinking
+T = at('thinking'); B = beatOf('thinking');
+stem(loop('Cosmic Bell Layers 01', '07 Chillwave'), 8, B, B + 5, .42, { st: 3, bpm: 100, rev: .35, fadeIn: .3 });
+stem(loop('Cosmic Bell Layers 02', '07 Chillwave'), 8, B + 3, B + 11, .4, { st: 3, bpm: 100, rev: .4, anchor: B, fadeOut: 1 });
+cn('Bass', B, B + 8, .3, { lp: 300, fadeIn: 1, fadeOut: 1 });
+for (let i = 0; i < 38; i++) {
+  const t = .35 + Math.pow(i / 38, .8) * 2.8;
+  fx(il(i % 2 ? 'Sci-Fi/Computer Data 01' : 'Sci-Fi/Computer Data 03'), T + t, .05 + (i % 5) * .012, { st: [0, 3, 7, 10, 12, 15][i % 6], pan: Math.sin(i * 2.9) * .8, dur: .14, rev: .4 });
+}
+fx(il('Stingers/Soft Pulsing Accent'), T + 2.0, .4, { st: 7 });
+hitOn(il('Booms/Booming Reverse 02'), 1.82, T + 3.3, .3, { from: .6, dur: 1.25 });
+fx(il('Sci-Fi/Star Drive Engaged'), T + 3.2, .34, { rev: .5 });
+amb(il('Sci-Fi/Star Drive Rumble'), T + 3.3, .15, { dur: 3.6, lp: 500 });
+choir(B + 5, beatOf('sealed'), .46, { fadeIn: 2 });
+longing(1, B + 5, beatOf('sealed'), .3);
+
+// ---------- not named
+T = at('sealed'); B = beatOf('sealed');
+fx(il('Textures/Mystery Accents 01'), T - .15, .42, { dur: 3.3, fadeOut: .6 });
+fx(mv('Heartbeat'), T, .4, { from: .05, dur: 3.1 });
+cn('Electric Piano', B, beatOf('beacon'), .3, { lp: 1800 });
+amb(il('Ambience/Concrete Jungle'), T, .14, { dur: at('fork') - T, fadeIn: .4 });
+fx(il('Stingers/Soft Pulsing Accent'), T + 2.4, .22, { st: 5 });
+
+// ---------- the warning
+T = at('beacon'); B = beatOf('beacon');
+fx(il('Machines/Electricty Surge'), T, .5);
+fx(il('Booms/Slamming Metal Lid'), T + .4, .28, { st: -4 });
+cn('Brass 01', B, beatOf('fork'), .44, { rev: .35 });
+cn('Strings', B, beatOf('fork'), .46, { rev: .3 });
+brassHit(T + .4, .4);
+hitOn(il('Booms/Booming Reverse 01'), 1.89, at('fork') + .05, .28, { from: .6, dur: 1.35 });
+
+// ---------- three alarms, three agents
+T = at('fork'); B = beatOf('fork');
+for (let i = 0; i < 3; i++) fx(il('Stingers/Electro Beep Accent 03'), T + .08 + i * .16, .36, { st: i * 3, pan: (i - 1) * .7, dur: .5 });
+fx(il('Sci-Fi/Alarm'), T, .1, { dur: 1.5, fadeOut: .6 });
+fx(il('Booms/Synth Zap Impact'), T + .78, .45, { st: 4 });
+fx(il('Stingers/Gliss Arpeggios 01'), T + .66, .3, { from: .4, dur: 1.4, fadeOut: .5 });
+for (let i = 0; i < 3; i++) whoosh(T + 1.58 + i * .06, .34, { st: i * 3 - 1, pan: (i - 1) * .8 });
+cn('Beat', B + 2, beatOf('rockets'), .75);
+cn('Bass', B + 2, beatOf('rockets'), .7);
+
+// ---------- computer use
+T = at('rockets'); B = beatOf('rockets');
+cn('Beat', B, beatOf('impostor'), .82);
+cn('Bass', B, beatOf('impostor'), .72);
+cn('Brass 01', B, beatOf('impostor'), .42);
+cn('Trumpet Lead', B + 4, beatOf('impostor'), .32, { anchor: B, rev: .25 });
+fx(mv('Jet Fly By'), T, .3, { from: 1.2, dur: 2.2, fadeOut: .9 });
+fx(il('Stingers/Short Accent'), T + .78, .2, { st: 5 });
+whoosh(T + 1.7, .24, { st: 7 });
+hitOn(il('Foley/Camera Shutter'), .44, T + 2.35, .9, { from: .38, rev: .05 });
+dip(T + 2.35, .45, .1, .4);
+fx(il('Stingers/Gliss Arpeggios 01'), T + 2.4, .34, { from: 1.2, dur: 1.6, fadeOut: .6 });
+fx(il('Booms/Synth Zap Impact'), T + 2.42, .3, { st: 7 });
+
+// ---------- grep
+T = at('impostor'); B = beatOf('impostor');
+cn('Beat', B, beatOf('vault'), .78);
+cn('Bass', B, beatOf('vault'), .74);
+cn('Electric Piano', B, beatOf('vault'), .42);
+fx(il('Stingers/Electronic Scanner'), T + .15, .26, { dur: 1.75, fadeOut: .2 });
+fx(il('Stingers/Electro Beep Accent 01'), T + 1.95, .36, { dur: .5, fadeOut: .2 });
+fx(il('Textures/Suspense Accents 01'), T + 2.02, .45);
+whoosh(T + 2.9, .5, { st: 3 });
+fx(il('Booms/Synth Zap Impact'), T + 2.95, .55, { st: -3 });
+fx(mv('Cartoon Boing'), T + 2.98, .3, { st: 4 });
+
+// ---------- memory
+T = at('vault'); B = beatOf('vault');
+cn('Beat', B, beatOf('merge'), .62);
+cn('Bass', B, beatOf('merge'), .7);
+cn('Strings', B, beatOf('merge'), .5);
+fx(il('Stingers/Electro Beep Accent 03'), T + .3, .24, { st: 7 });
+fx(il('Animals/Dinosaur Growl'), T + .4, .32, { st: -5, rev: .4 });
+for (let i = 0; i < 6; i++) fx(il('Foley/Footsteps'), T + .55 + i * .15, .35, { from: .26, dur: .12, st: 4 });
+whoosh(T + 2.35, .36, { st: 2 });
+hitOn(il('Foley/Door Vault Closing'), .42, T + 2.45, .85, { rev: .3 });
+dip(T + 2.45, .55, .12, .5);
+fx(il('Foley/Combination Lock Opening'), T + 2.55, .3, { from: 4.3, dur: 1.1 });
+
+// ---------- home
+T = at('merge'); B = beatOf('merge');
+cn('Violin Lead', B, beatOf('finale') + 4, .36, { rev: .4, fadeOut: 1.2 });
+cn('Strings', B, beatOf('finale'), .4);
+cn('Beat', B, B + 2.3, .5, { fadeOut: .4 });
+for (let i = 0; i < 3; i++) {
+  whoosh(T + .8 + i * .07, .24, { st: i * 4, pan: (i - 1) * .7 });
+  fx(il('Stingers/Soft Pulsing Accent'), T + .95 + i * .06, .2, { st: [0, 3, 7][i], pan: (i - 1) * .6 });
+}
+fx(il('Stingers/Ethereal Accents'), T + 1.45, .55, { rev: .55 });
+fx(mv('Ambient Hit'), T + 1.45, .35, { st: 2, rev: .4 });
+
+// ---------- morning
+T = at('finale'); B = beatOf('finale');
+const END = B + 12;
+piano(B, END, .56, { fadeIn: .1, fadeOut: 2 });
+cn('Strings', B, END, .3, { lp: 3000, fadeOut: 2 });
+longing(1, B + 3, END, .3, { fadeOut: 2 });
+choir(B + 6, END, .36, { fadeIn: 2, fadeOut: 2 });
+amb(il('Ambience/Concrete Jungle'), T, .1, { dur: 7.4, fadeOut: 2 });
+for (let i = 0; i < 8; i++) fx(il('Sci-Fi/Computer Data 01'), T + .5 + i * .24, .07, { st: [3, 5, 7, 10, 12, 15, 17, 19][i], pan: Math.sin(i) * .6, rev: .6, dur: .3 });
+fx(mv('Whale Sounds'), T + 1.6, .36, { rev: .65 });
+fx(il('Stingers/Gliss Arpeggios 02'), T + 5.35, .26, { rev: .6 });
+fx(mv('Bell Transition'), T + 5.4, .3, { rev: .5 });
+
+// ================================================================ master
+// Freeverb-style tail for the send bus
+function reverb(input) {
+  const out = bus();
+  const tune = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map(v => Math.round(v * SR / 44100));
+  const ap = [556, 441, 341, 225].map(v => Math.round(v * SR / 44100));
+  input.forEach((x, ch) => {
+    const y = out[ch];
+    for (const d of tune) {
+      const len = d + ch * 25, buf = new Float32Array(len);
+      let p = 0, store = 0;
+      for (let i = 0; i < N; i++) {
+        const v = buf[p];
+        store = v * .72 + store * .28;
+        buf[p] = x[i] * .05 + store * .86;
+        y[i] += v;
+        if (++p === len) p = 0;
+      }
+    }
+    for (const d of ap) {
+      const len = d + ch * 25, buf = new Float32Array(len);
+      let p = 0;
+      for (let i = 0; i < N; i++) {
+        const v = buf[p];
+        buf[p] = y[i] + v * .5;
+        y[i] = v - y[i];
+        if (++p === len) p = 0;
+      }
+    }
   });
-  for (let i = 0; i < 16; i++) m.hat(t + i * S, { gain: .05 + i * .006 });
-  m.riser(t, 2.0, { gain: .22, f0: 146, f1: 1175 });
-  m.siren(t, 2, { gain: .06, lo: 700, hi: 1200, rate: 1.8, pan: .6 });
-  m.glitch(t + 1.75, .25, { gain: .28 });
-}
-// ---------------------------------------------------------------- 3. eyes
-{
-  const t = at('eyes');
-  m.drone(t, 'D1', 1.4, { gain: .2, a: .05, cutoff: 220 });
-  m.kick(t, { gain: .6, f0: 80, f1: 36 }); m.kick(t + .24, { gain: .4, f0: 70, f1: 34 });
-  m.air(t, 1.5, { gain: .07, f: 2600, type: 'bp', q: 3, rate: .7 });
-  m.bell(t + .02, 'D6', { gain: .07, decay: 1, rev: .9 });
-  m.metal(t + .6, { gain: .14, f: 1500, decay: .3, scrape: 1 });
-  m.thud(t + .62, { gain: .55, f: 50 });
-  m.cymbal(t + .3, { reverse: true, dur: 1.2, gain: .3 });
-}
-// ---------------------------------------------------------------- 4. title
-{
-  const t = at('title');
-  m.impact(t, { gain: .7, size: .8 });
-  slam(t + .12, 1.2); m.stab(t + .12, ['D2', 'D3', 'A3', 'D4', 'F4'], .2, { gain: .27, peak: 6000, drive: 1.6 });
-  slam(t + .38, 1.3); m.stab(t + .38, ['Bb1', 'Bb2', 'F3', 'D4', 'A4'], .7, { gain: .28, peak: 6500, d: .5, drive: 1.6 });
-  m.sub(t + .38, 29.14, .8, { gain: .55 });
-  m.cymbal(t + .12, { gain: .3 });
-  m.scratch(t + .85, { moves: [[.1, 1], [.07, -1], [.07, 1], [.13, -1], [.12, 1]] });
-  m.glitch(t + 1.33, .17, { gain: .26 });
-}
-// ---------------------------------------------------------------- 5-6. the drop: dive and run
-{
-  const t = at('dive'), r = at('run');
-  const len = end('run') - t;
-  groove(t, len);
-  bass(t, len);
-  theme(t, { bars: 2, gain: .115, until: len });
-  m.air(t, 3.5, { gain: .16, f: 900, type: 'bp', q: .6, rate: 1.4, depth: .6, bus: 'sfx' });
-  m.whoosh(t - .05, .55, { gain: .4, from: 3000, to: 300, peak: .2 });
-  pop(t + .45);
-  m.glitch(t + 1.28, .16, { gain: .3 });
-  m.whoosh(t + 1.5, .9, { gain: .3, from: 400, to: 1800, panFrom: -.8, panTo: .8 });
-  m.glitch(t + 2.75, .7, { gain: .18 });
-  m.riser(t + 2.5, 1.0, { gain: .16, f0: 220, f1: 1760 });
-  // run: plucked arpeggio and footfalls
-  const arp = ['D5', 'A4', 'F5', 'A4', 'E5', 'A4', 'C5', 'A4'];
-  for (let i = 0; i < 16; i++) m.pluck(r + i * S, arp[i % 8], { gain: .08, pan: i % 2 ? .5 : -.5 });
-  for (let k = 0; k < .9; k += .2) m.tick(r + k, { gain: .16, f: 480 });
-  m.whoosh(r + .9, .7, { gain: .34, from: 500, to: 3200, peak: .45 });
-  m.thud(r + 1.58, { gain: .4 });
-  for (let k = 1.65; k < 2; k += .12) m.tick(r + k, { gain: .16, f: 480 });
-  m.zap(r + 0, .2, { gain: .12 });
-}
-// ---------------------------------------------------------------- 7. landing
-{
-  const t = at('land');
-  m.whoosh(t, .27, { gain: .45, from: 3600, to: 300, peak: .8 });
-  m.impact(t + .25, { gain: .9, size: .9 });
-  m.metal(t + .27, { gain: .13, f: 640, decay: .5, scrape: 1.6, pan: -.3 });
-  m.whoosh(t + .28, .65, { gain: .25, from: 4800, to: 1200, peak: .1 });
-  for (let i = 0; i < 18; i++) m.tick(t + .3 + i * .028, { gain: .1 * (1 - i / 20), f: 3000 + (i * 977) % 3000, pan: -.5 + (i % 5) * .25 });
-  m.drone(t + .5, 'D2', .9, { gain: .1, a: .3 });
-  m.air(t + .3, 1.2, { gain: .05, f: 700 });
-}
-// ---------------------------------------------------------------- 8. the hideout (lo-fi)
-{
-  const t = at('den');
-  m.crackle(t, 2.5, { gain: .22 });
-  m.air(t, 2.5, { gain: .05, f: 240 });
-  m.keys(t, ['D3', 'F3', 'A3', 'C4', 'E4'], 1.2, { gain: .1 });
-  m.keys(t + 1.25, ['Bb2', 'D3', 'F3', 'A3', 'C4'], 1.2, { gain: .1 });
-  for (const [d, k] of [[0, 1], [.5, 0], [.875, 1], [1.25, 1], [1.5, 0], [2.0, 1], [2.25, 0]]) k ? m.kick(t + d, { gain: .52, decay: .17 }) : m.rim(t + d, { gain: .3 });
-  for (let i = 0; i < 10; i++) m.hat(t + i * .25 + (i % 2) * .035, { gain: .06 });
-  m.sub(t, FREQ.D1, .9, { gain: .34, drive: 1.3 }); m.sub(t + 1.25, FREQ.Bb0, .9, { gain: .34, drive: 1.3 });
-  type(t + .35, 'SEPTEMBER 2026');
-  pop(t + .8);
-  m.lead(t + 1.55, 'A4', .22, { gain: .05, wah: .5 }); m.lead(t + 1.85, 'D5', .4, { gain: .055, wah: .5 });
-  for (let d = .2; d < 2.4; d += .55) m.metal(t + d, { gain: .015, f: 3400, decay: .08, pan: -.7 });
-}
-// ---------------------------------------------------------------- 9. the factor-fork
-{
-  const t = at('arm');
-  m.drone(t, 'D2', 2.9, { gain: .1, cutoff: 300 });
-  m.whoosh(t, .43, { gain: .3, from: 2400, to: 500, peak: .85 });
-  m.thud(t + .42, { gain: .7, f: 90 }); m.metal(t + .42, { gain: .2, f: 330, decay: .35 });
-  m.typing(t + .55, 31);
-  m.metal(t + 1.1, { gain: .3, f: 1650, decay: .55, scrape: .9 }); m.whoosh(t + 1.02, .16, { gain: .35, from: 1200, to: 7000, peak: .7 });
-  // the counter ticks up to 2048, faster and higher
-  let d = 1.2, gap = .13, f = 900;
-  while (d < 2.52) { m.tick(t + d, { gain: .13, f }); d += gap; gap = Math.max(.032, gap * .86); f *= 1.055; }
-  m.bell(t + 2.55, 'D6', { gain: .22, ratio: 2, decay: .6 }); m.bell(t + 2.55, 'A6', { gain: .12, ratio: 2, decay: .6 });
-  m.riser(t + 1.2, 1.8, { gain: .26, f0: 73, f1: 587 });
-  for (let k = 1.3; k < 2.95; k += .19) m.zap(t + k, .13, { gain: .07 + (k - 1.3) * .05, pan: Math.sin(k * 9) * .6 });
-  for (let i = 0; i < 8; i++) m.kick(t + i * .25, { gain: .22 + i * .04, decay: .12 });
-  for (let i = 0; i < 12; i++) m.snare(t + 2 + (i < 4 ? i * .125 : .5 + (i - 4) * .0625), { gain: .12 + i * .028, decay: .05 });
-}
-// ---------------------------------------------------------------- 10. the leap (suspended)
-{
-  const t = at('leap');
-  m.whoosh(t, .9, { gain: .4, from: 5000, to: 350, peak: .12 });
-  m.choir(t, ['D3', 'A3', 'D4', 'F4'], 1.4, { gain: .16, a: .25 });
-  m.choir(t + 1.5, ['Bb2', 'F3', 'D4', 'G4'], 1.2, { gain: .17, a: .3 });
-  m.pad(t, ['D2', 'D3', 'A3'], 2.8, { gain: .09 });
-  m.impact(t, { gain: .4, size: 1.2, crunch: .3 });
-  for (const [d, n] of [[.25, 'A5'], [.5, 'D6'], [.75, 'F6'], [1.25, 'E6'], [1.75, 'D6'], [2.0, 'A5']]) m.bell(t + d, n, { gain: .06, decay: .5, rev: .8, pan: Math.sin(d * 7) * .7 });
-  for (let i = 0; i < 7; i++) m.whoosh(t + .15 + i * .34, .3, { gain: .1, from: 700 + i * 120, to: 2600, panFrom: -1, panTo: 1 });
-  pop(t + .85); pop(t + 1.5);
-  m.cymbal(t + 1.4, { reverse: true, dur: 1.6, gain: .4 });
-  m.riser(t + 1.8, 1.2, { gain: .24, f0: 196, f1: 1568 });
-  for (let i = 0; i < 8; i++) m.tom(t + 2.5 + i * .0625, 220 - i * 18, { gain: .2 + i * .05, pan: -.5 + i * .14 });
-}
-// ---------------------------------------------------------------- 11. impact
-{
-  const t = at('impact');
-  m.whoosh(t, .17, { gain: .5, from: 600, to: 7000, peak: .9 });
-  m.impact(t + .16, { gain: 1.1, size: 1.1 });
-  m.stab(t + .16, ['D2', 'A2', 'D3', 'Ab3', 'D4', 'F4'], .6, { gain: .24, peak: 7000, drive: 2, d: .3 });
-  m.metal(t + .16, { gain: .3, f: 520, decay: .7, scrape: 1 });
-  for (let i = 0; i < 6; i++) m.glitch(t + .18 + i * .083, .04, { gain: .3, seed: i });
-  m.shatter(t + .6, { gain: .16, count: 30, spread: .4 });
-}
-// ---------------------------------------------------------------- 12. the split (the big drop)
-{
-  const t = at('split');
-  m.impact(t, { gain: .8, size: 1.3 });
-  m.shatter(t, { gain: .34, count: 150, spread: 2.2, seed: 9 });
-  m.air(t, 2.2, { gain: .22, f: 160, rate: 3, depth: .4, bus: 'sfx' });
-  groove(t + .5, 3.0, { busy: true });
-  bass(t + .5, 3.0);
-  theme(t + .5, { gain: .13, up: 0, bars: 2, until: 2.9 });
-  theme(t + .5, { gain: .06, up: 1, bars: 2, until: 2.9, stabs: false });
-  m.bell(t + .7, 'D5', { gain: .26, ratio: 2, index: 1.4, decay: .9, pan: -.5 });
-  m.bell(t + 1.0, 'A5', { gain: .26, ratio: 2, index: 1.4, decay: .9, pan: .5 });
-  m.typing(t + 1.0, 27);
-  pop(t + 1.55); m.thud(t + 1.55, { gain: .3 });
-  m.thud(t + .55, { gain: .5 });
-  m.pluck(t + 2.55, 'A5', { gain: .14 }); m.pluck(t + 2.68, 'D6', { gain: .14 });
-  m.choir(t + .5, ['D4', 'F4', 'A4'], 2.4, { gain: .08 });
-}
-// ---------------------------------------------------------------- 13. the big one
-{
-  const t = at('colossus');
-  m.air(t, 3, { gain: .18, f: 300, rate: .3 });
-  m.stab(t, ['D1', 'D2', 'A2'], 1.3, { gain: .3, cutoff: 130, peak: 1100, a: .22, d: .9, s: .7, r: .4, drive: 2.2, voices: 7, rev: .5 });
-  m.stab(t + 1.5, ['Eb1', 'Eb2', 'Bb2', 'Eb3'], 1.3, { gain: .36, cutoff: 150, peak: 2100, a: .3, d: 1, s: .75, r: .2, drive: 2.4, voices: 7, rev: .5 });
-  m.choir(t + .6, ['D2', 'A2', 'Eb3'], 2.2, { gain: .2, a: 1.2, r: .3 });
-  m.impact(t, { gain: .4, size: 1.3, crunch: .25 }); m.impact(t + 1.5, { gain: .6, size: 1.4, crunch: .35 });
-  for (const d of [.4, 1.1, 2.1, 2.55]) m.metal(t + d, { gain: .08, f: 140, decay: .8, pan: d > 1.5 ? .6 : -.6 });
-  type(t + 1.35, 'RSA-2048  //  617 DIGITS');
-  pop(t + 1.95);
-}
-// ---------------------------------------------------------------- 14. tink
-{
-  const t = at('tink');
-  // the run-up: all drums, then nothing at all
-  for (let i = 0; i < 7; i++) { m.tom(t + i * .125, 100 + i * 14, { gain: .3 + i * .05 }); m.hat(t + i * .125 + .062, { gain: .14 }); }
-  m.riser(t, .88, { gain: .3, f0: 147, f1: 1175 });
-  m.whoosh(t + .5, .4, { gain: .45, from: 500, to: 4000, peak: .85 });
-  m.metal(t + .9, { gain: .3, f: 2960, decay: .22, ratios: [1, 2.02], rev: .7, pan: .1 });
-  // the freeze, the break
-  m.metal(t + 1.27, { gain: .3, f: 760, decay: .2, scrape: 1.4 });
-  m.scratch(t + 1.27, { gain: .3, moves: [[.12, 1], [.3, -1]] });
-  m.lead(t + 1.38, 'A5', .1, { gain: .07, vib: .02 });
-  m.whoosh(t + 1.35, .75, { gain: .26, from: 2600, to: 350, peak: .4, panFrom: .6, panTo: -.6 });
-  for (let i = 0; i < 12; i++) m.bell(t + 1.4 + i * .058, 1500 * Math.pow(.93, i), { gain: .05, ratio: 1, index: .2, decay: .07, rev: .3, echo: 0 });
-  m.impact(t + 2.12, { gain: .75, size: .55, crunch: .5 });
-  m.thud(t + 2.14, { gain: .6 });
-}
-// ---------------------------------------------------------------- 15. still standing
-{
-  const t = at('standing');
-  m.air(t, 2, { gain: .035, f: 350 });
-  m.metal(t + .22, { gain: .18, f: 2300, decay: .12, pan: .6 });
-  m.metal(t + .34, { gain: .08, f: 2300, decay: .08, pan: .65 });
-  slam(t + .53, 1.2);
-  m.metal(t + .53, { gain: .1, f: 190, decay: .4 });
-  m.lead(t + .85, 'F3', .26, { gain: .09, wah: .6, bright: 1300, echo: 0 });
-  m.lead(t + 1.15, 'E3', .26, { gain: .09, wah: .6, bright: 1200, echo: 0 });
-  m.lead(t + 1.45, 'Eb3', .5, { gain: .1, wah: .75, bright: 1100, echo: 0, vib: .025 });
-  pop(t + 1.05);
-  m.tick(t + 1.22, { gain: .2, f: 700 });
-}
-// ---------------------------------------------------------------- 16. the new lock
-{
-  const t = at('lattice');
-  m.pad(t, ['D3', 'A3', 'E4', 'F#4'], 1.4, { gain: .1, cutoff: 1700 });
-  m.pad(t + 1.5, ['G2', 'D3', 'B3', 'F#4'], 1.4, { gain: .1, cutoff: 2000 });
-  const arp = ['D5', 'A5', 'E5', 'F#5', 'B5', 'F#5', 'E5', 'A5'];
-  for (let i = 0; i < 16; i++) m.bell(t + i * .125, arp[i % 8], { gain: .055 + i * .002, ratio: 3, index: 1.4, decay: .35, pan: Math.sin(i) * .7, rev: .6, echo: .35 });
-  m.sub(t, FREQ.D1, 1.4, { gain: .26, drive: 1 }); m.sub(t + 1.5, FREQ.G1, 1.4, { gain: .22, drive: 1 });
-  for (let k = .1; k < 1.45; k += .33) m.tick(t + k, { gain: .12, f: 600, pan: -.4 });
-  type(t + .3, 'THE NEW POST-QUANTUM LOCKS');
-  pop(t + .9);
-  m.cymbal(t + 1.05, { reverse: true, dur: 1.0, gain: .2 });
-  for (const n of ['D5', 'A5', 'D6', 'F#6']) m.bell(t + 2.05, n, { gain: .16, ratio: 2, index: 1, decay: 1.4, rev: .9 });
-  m.impact(t + 2.05, { gain: .35, size: 1, crunch: .2 });
-  m.whoosh(t + 2.05, .9, { gain: .25, from: 600, to: 6000, peak: .2 });
-}
-// ---------------------------------------------------------------- 17. out to the galaxy
-{
-  const t = at('galactic');
-  m.pad(t, ['D2', 'A2', 'F#3', 'E4'], 2.0, { gain: .13, cutoff: 900, a: .3 });
-  m.pad(t + 2.0, ['Bb1', 'F2', 'D3', 'A3', 'E4'], 1.9, { gain: .15, cutoff: 1500, a: .5 });
-  m.choir(t + 1.0, ['D4', 'A4', 'E5'], 2.6, { gain: .13, a: 1.4 });
-  m.sub(t, FREQ.D1, 2, { gain: .3, drive: 1 }); m.sub(t + 2, FREQ.Bb0, 1.9, { gain: .36, drive: 1 });
-  // the crack: dry snaps racing away, each farther off than the last
-  let d = .1, gap = .17;
-  while (d < 3.2) {
-    m.zap(t + d, .1, { gain: .14 * (1 - d / 5), f: 300 + (d * 733) % 500, pan: Math.sin(d * 5) * .8 });
-    m.tick(t + d, { gain: .12 * (1 - d / 4), f: 4200 });
-    d += gap; gap = Math.max(.055, gap * .94);
-  }
-  m.whoosh(t + .2, 3.0, { gain: .24, from: 2800, to: 120, peak: .45, rev: .6 });
-  [['A5', 1.5], ['F#5', 1.875], ['E5', 2.25], ['D5', 2.75], ['A4', 3.25]].forEach(([n, w]) => m.bell(t + w, n, { gain: .1, decay: 1, rev: .9, echo: .45 }));
-  type(t + .25, 'NOV 30  //  FOUND BY AN INTERNAL CLAUDE MODEL');
-  pop(t + 1.0); pop(t + 2.3); m.impact(t + 2.3, { gain: .32, size: 1.2, crunch: .15 });
-}
-// ---------------------------------------------------------------- 18. not named (noir)
-{
-  const t = at('sealed');
-  const walk = ['D2', 'F2', 'G2', 'Ab2', 'A2', 'C3'];
-  walk.forEach((n, i) => m.pluck(t + i * .5, n, { gain: .3, decay: .22, cutoff: 900, echo: 0, bus: 'bass' }));
-  for (let i = 0; i < 6; i++) { m.hat(t + i * .5, { gain: .1, decay: .07, f: 6000 }); m.hat(t + i * .5 + .33, { gain: .06 }); if (i % 2) m.rim(t + i * .5, { gain: .35, f: 1900 }); }
-  m.lead(t + .15, 'A4', .35, { gain: .075, wah: .35, bright: 1700, glide: 'Ab4' });
-  m.lead(t + .65, 'D5', .22, { gain: .07, wah: .35, bright: 1700 });
-  m.lead(t + 1.0, 'C5', .5, { gain: .075, wah: .35, bright: 1700, vib: .018 });
-  m.drone(t, 'D2', 2.9, { gain: .08, cutoff: 260 });
-  type(t + .25, 'DEC 5  //  ANTHROPIC + OPENAI');
-  pop(t + .6);
-  m.air(t + .8, 1.8, { gain: .06, f: 1800, type: 'bp', q: 5, rate: 6, depth: .3, bus: 'sfx' });
-  slam(t + 1.8, 1.1); m.stab(t + 1.8, ['D3', 'Ab3', 'C4'], .3, { gain: .16, peak: 3600 });
-  m.bell(t + 2.26, 'A6', { gain: .18, ratio: 2, index: .8, decay: .4 }); m.bell(t + 2.34, 'E7', { gain: .12, ratio: 2, index: .5, decay: .4 });
-  m.glitch(t + 2.85, .15, { gain: .16 });
-}
-// ---------------------------------------------------------------- 19. the warning
-{
-  const t = at('beacon');
-  m.thud(t, { gain: .6 }); m.metal(t, { gain: .16, f: 240, decay: .4 });
-  m.air(t, 2, { gain: .12, f: 380 });
-  m.siren(t + .1, 1.9, { gain: .07, lo: 420, hi: 640, rate: .8, pan: .4 });
-  m.stab(t, ['D3', 'A3', 'D4'], .42, { gain: .19, cutoff: 400, peak: 3000, a: .05 });
-  m.stab(t + .5, ['D3', 'A3', 'D4'], .2, { gain: .17, cutoff: 400, peak: 3000, a: .03 });
-  m.stab(t + .75, ['F3', 'C4', 'F4', 'A4'], 1.1, { gain: .2, cutoff: 500, peak: 4200, a: .06, d: .7 });
-  type(t + .2, 'DEC 2  //  NSA + CISA + ONCD');
-  pop(t + .7);
-  for (let i = 0; i < 8; i++) m.snare(t + 1.5 + i * .0625, { gain: .12 + i * .045, decay: .05 });
-  m.cymbal(t + .9, { reverse: true, dur: 1.1, gain: .32 });
-}
-// ---------------------------------------------------------------- 20. rockets (full tilt)
-{
-  const t = at('rockets');
-  m.impact(t, { gain: .6, size: .8 }); m.cymbal(t, { gain: .28 });
-  // broken-beat: busier than the first drop
-  for (let bar = 0; bar < 2; bar++) {
-    const b = t + bar * 2;
-    for (const p of [0, 3, 10, 11]) m.kick(b + p * S, { gain: .9 });
-    for (const p of [4, 12]) { m.snare(b + p * S, { gain: .6 }); m.clap(b + p * S, { gain: .22 }); }
-    for (const p of [7, 9, 15]) m.snare(b + p * S, { gain: .16, decay: .05 });
-    for (let p = 0; p < 16; p++) m.hat(b + p * S, { gain: p % 2 ? .07 : .13 });
-  }
-  bass(t, 4, { line: [[0, 'D1', 3], [3, 'D1', 3], [6, 'F1', 4], [10, 'G1', 3], [13, 'A0', 3]] });
-  const riff = [[0, 'D5'], [2, 'D5'], [3, 'F5'], [6, 'A5'], [8, 'G5'], [11, 'F5'], [14, 'E5']];
-  for (let bar = 0; bar < 2; bar++) riff.forEach(([p, n]) => m.stab(t + bar * 2 + p * S, [n.replace('5', '4'), n], .12, { gain: .12, peak: 5200 }));
-  m.air(t, 4, { gain: .2, f: 340, type: 'lp', rate: 7, depth: .35, bus: 'sfx' });
-  for (let i = 0; i < 6; i++) m.whoosh(t + .1 + i * .62, .5, { gain: .16, from: 1800, to: 400, panFrom: 1, panTo: -1 });
-  type(t + .2, 'WP ROCKET  //  CVE-2026-125812');
-  pop(t + .6);
-  m.whoosh(t + 1.33, .6, { gain: .36, from: 400, to: 3600, peak: .5 });
-  m.metal(t + 1.94, { gain: .32, f: 1900, decay: .3, scrape: 1.4 });
-  m.impact(t + 2.0, { gain: .85, size: .9 });
-  m.shatter(t + 2.0, { gain: .2, count: 60, spread: .8, seed: 21 });
-  for (let i = 0; i < 14; i++) m.pluck(t + 2.1 + i * .045, ['D6', 'F6', 'A6', 'C7'][i % 4], { gain: .04, pan: Math.sin(i * 2) * .8 });
-  m.thud(t + 2.3, { gain: .45 });
-  pop(t + 2.5); m.bell(t + 2.55, 'D6', { gain: .18, ratio: 2, decay: .6 }); m.bell(t + 2.65, 'F#6', { gain: .16, ratio: 2, decay: .6 });
-}
-// ---------------------------------------------------------------- 21. the impostor (sneaky)
-{
-  const t = at('impostor');
-  // the line stamps forward on the beat
-  for (let i = 0; i < 4; i++) { m.thud(t + i * .5, { gain: .34 }); m.metal(t + i * .5 + .01, { gain: .07, f: 420, decay: .1 }); m.air(t + i * .5, .2, { gain: .1, f: 5000, type: 'hp', fade: .04, bus: 'sfx' }); m.bell(t + i * .5 + .25, i % 2 ? 'Ab4' : 'D4', { gain: .07, ratio: 1, index: .6, decay: .1 }); }
-  ['D2', 'D2', 'F2', 'Eb2', 'D2', 'Ab2', 'G2', 'D2'].forEach((n, i) => m.pluck(t + i * .25, n, { gain: .22, decay: .1, cutoff: 700, echo: 0, bus: 'bass' }));
-  for (let i = 0; i < 16; i++) m.hat(t + i * .125, { gain: i % 4 === 2 ? .13 : .05 });
-  type(t + .2, 'TEAMCITY  //  CVE-2026-136858');
-  pop(t + .55);
-  m.whoosh(t + 1.18, .55, { gain: .38, from: 3200, to: 300, peak: .85 });
-  m.impact(t + 1.7, { gain: .55, size: .6 });
-  m.metal(t + 1.88, { gain: .26, f: 1750, decay: .25, scrape: 1.2 });
-  hit(t + 2.0);
-  m.whoosh(t + 1.98, .22, { gain: .5, from: 1000, to: 6500, peak: .3 });
-  m.glitch(t + 2.06, .28, { gain: .3 });
-  m.stab(t + 2.08, ['D2', 'Ab2', 'D3', 'Eb3'], .55, { gain: .22, cutoff: 200, peak: 2600, drive: 2.4, detune: .04 });
-  m.siren(t + 2.05, .8, { gain: .09, lo: 700, hi: 1100, rate: 3.5, pan: .5 });
-  m.impact(t + 2.75, { gain: .9, size: .8 });
-  m.whoosh(t + 2.78, .7, { gain: .3, from: 900, to: 4200, peak: .2, panFrom: 0, panTo: 1 });
-  m.lead(t + 2.8, 'D6', .35, { gain: .05, glide: 'D4', vib: .03 });
-  groove(t + 3.0, 1.0, { roll: false, kicks: [0, 3, 6] });
-  bass(t + 3.0, 1.0);
-  pop(t + 3.0); m.bell(t + 3.05, 'D6', { gain: .16, ratio: 2, decay: .5 }); m.bell(t + 3.15, 'A6', { gain: .14, ratio: 2, decay: .5 });
-}
-// ---------------------------------------------------------------- 22. August
-{
-  const t = at('august');
-  for (let i = 0; i < 9; i++) m.rim(t + i * .25, { gain: i % 2 ? .18 : .3, f: i % 2 ? 1500 : 2100, pan: i % 2 ? .5 : -.5 });
-  m.drone(t, 'Bb1', 2.15, { gain: .14, a: .6, cutoff: 300 });
-  m.pad(t, ['Bb2', 'D3', 'E3'], 2.0, { gain: .07, a: 1.2, r: .2 });
-  for (let k = .2; k < 2.1; k += .31) m.glitch(t + k, .09, { gain: .08 + k * .05, seed: 40 });
-  m.air(t, 2.2, { gain: .1, f: 110, rate: 5, depth: .5, bus: 'sfx' });
-  type(t + .15, 'VEEAM VSPC  //  CVE-2026-58072 + 58073');
-  pop(t + .4); pop(t + 1.1);
-  for (let k = .5; k < 1.3; k += .16) m.tick(t + k, { gain: .2, f: 420, pan: -.6 + k * .4 });
-  m.whoosh(t + 1.32, .55, { gain: .28, from: 500, to: 2600 });
-  m.riser(t + 1.2, 1.0, { gain: .22, f0: 117, f1: 932 });
-  m.impact(t + 2.2, { gain: 1.0, size: 1 });
-  m.metal(t + 2.2, { gain: .24, f: 280, decay: .6 });
-  for (let i = 0; i < 9; i++) m.metal(t + 2.28 + i * .045, { gain: .1, f: 900 + i * 30, decay: .05 });
-  m.pad(t + 2.25, ['D3', 'F#3', 'A3', 'D4'], 1.1, { gain: .13, a: .04, cutoff: 2600 });
-  m.sub(t + 2.2, FREQ.D1, 1.0, { gain: .45 });
-  m.cymbal(t + 2.2, { gain: .18 });
-}
-// ---------------------------------------------------------------- 23. patch tonight (warm)
-{
-  const t = at('billboard');
-  const chords = [['Bb2', 'F3', 'A3', 'D4'], ['C3', 'G3', 'Bb3', 'E4']];
-  chords.forEach((c, i) => { m.pad(t + i * 2, c, 1.85, { gain: .11, cutoff: 1900, a: .25 }); m.keys(t + i * 2, c, 1.8, { gain: .08 }); m.keys(t + i * 2 + 1.25, c.slice(1), .6, { gain: .05 }); });
-  m.sub(t, FREQ.Bb0, 1.8, { gain: .38, drive: 1.2 }); m.sub(t + 2, FREQ.C1, 1.8, { gain: .38, drive: 1.2 });
-  for (let bar = 0; bar < 2; bar++) {
-    const b = t + bar * 2;
-    for (const d of [0, .875, 1.25]) m.kick(b + d, { gain: .56, decay: .18 });
-    m.rim(b + .5, { gain: .32 }); m.snare(b + 1.5, { gain: .26 });
-    for (let i = 0; i < 8; i++) m.hat(b + i * .25 + (i % 2) * .03, { gain: .06 });
-  }
-  [[0, 'D5', .35], [.375, 'F5', .35], [.75, 'E5', .22], [1.0, 'A4', .8], [2.0, 'C5', .22], [2.25, 'D5', .35], [2.625, 'G5', .35], [3.0, 'E5', .85]].forEach(([w, n, d]) => m.lead(t + w, n, d, { gain: .075, bright: 2000 }));
-  m.whoosh(t + .5, 1.9, { gain: .2, from: 350, to: 1900, panFrom: .9, panTo: -.9, peak: .55 });
-  m.air(t, 4, { gain: .05, f: 5200, type: 'hp' });
-  pop(t + 1.5);
-  m.pluck(t + 1.9, 'A5', { gain: .09 }); m.pluck(t + 2.0, 'D6', { gain: .09 });
-}
-// ---------------------------------------------------------------- 24. coda
-{
-  const t = at('coda');
-  m.air(t, 5, { gain: .15, f: 400, rate: .2, fade: .8 });
-  m.siren(t + 1.4, 2.2, { gain: .022, rate: .4 });
-  m.pad(t, ['D3', 'A3', 'C4', 'F4'], 2.0, { gain: .1, a: .4 });
-  m.pad(t + 2.0, ['Bb2', 'F3', 'A3', 'D4'], .9, { gain: .1, a: .3 });
-  m.pad(t + 2.9, ['D3', 'A3', 'D4', 'F#4', 'A4'], 1.5, { gain: .11, a: .4, r: .8, cutoff: 2200 });
-  m.sub(t, FREQ.D1, 1.9, { gain: .26, drive: 1 }); m.sub(t + 2.9, FREQ.D1, 1.7, { gain: .3, drive: 1 });
-  [[.25, 'D5'], [.75, 'F5'], [1.25, 'E5'], [1.75, 'A4'], [2.9, 'D5'], [3.0, 'F#5'], [3.1, 'A5']].forEach(([w, n]) => m.bell(t + w, n, { gain: .13, ratio: 1, index: 1.1, decay: 1.1, rev: .75, echo: .3 }));
-  m.metal(t + 1.15, { gain: .03, f: 2100, decay: .2, scrape: .6 });
-  m.thud(t + 2.45, { gain: .2 });
-  m.tick(t + 3.0, { gain: .12, f: 900 });
-  m.impact(t + 2.9, { gain: .25, size: 1.5, crunch: .1 });
-  m.typing(t + 3.45, 27);
+  return out;
 }
 
-// ---------------------------------------------------------------- master
-const [L, R] = m.render({ drums: .8, bass: .6, music: 1.05, sfx: .8, amb: .8 });
-// clear the sub-rumble below what speakers can play
-for (const ch of [L, R]) { const hp = new Biquad('hp', 31, .7); for (let i = 0; i < ch.length; i++) ch[i] = hp.run(ch[i]); }
-// gentle bus compression, then a soft ceiling
-let env = 0;
-const atk = Math.exp(-1 / (SR * .004)), rel = Math.exp(-1 / (SR * .16));
-for (let i = 0; i < L.length; i++) {
-  const x = Math.max(Math.abs(L[i]), Math.abs(R[i]));
-  env = x > env ? atk * env + (1 - atk) * x : rel * env + (1 - rel) * x;
-  const g = env > .42 ? Math.pow(env / .42, -.55) : 1;
-  const fade = Math.min(1, (DURATION - i / SR) / .5);
-  L[i] = Math.tanh(L[i] * g * 1.3) * .89 * Math.max(0, fade);
-  R[i] = Math.tanh(R[i] * g * 1.3) * .89 * Math.max(0, fade);
+const tail = reverb(SEND);
+const L = new Float32Array(N), R = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  L[i] = MUSIC[0][i] * duck[i] * .8 + SFX[0][i] * .9 + AMB[0][i] * .8 + tail[0][i] * .5;
+  R[i] = MUSIC[1][i] * duck[i] * .8 + SFX[1][i] * .9 + AMB[1][i] * .8 + tail[1][i] * .5;
 }
-fs.mkdirSync(OUT, { recursive: true });
-const n = Math.round(DURATION * SR);
-fs.writeFileSync(path.join(OUT, 'audio.wav'), wav(L.subarray(0, n), R.subarray(0, n)));
-console.log(`wrote out/audio.wav  ${(n / SR).toFixed(2)}s`);
+// take out the sub-sonic rumble that only eats headroom
+for (const ch of [L, R]) {
+  const k = Math.exp(-2 * Math.PI * 34 / SR);
+  let x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+  for (let i = 0; i < N; i++) {
+    const a = ch[i];
+    y1 = k * (y1 + a - x1); x1 = a;
+    y2 = k * (y2 + y1 - x2); x2 = y1;
+    ch[i] = y2;
+  }
+}
+// glue: a gentle bus compressor, then a limiter that never lets a peak through
+let env = 0;
+const rel = Math.exp(-1 / (.18 * SR)), att = Math.exp(-1 / (.008 * SR));
+for (let i = 0; i < N; i++) {
+  const a = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+  env = a > env ? a + (env - a) * att : a + (env - a) * rel;
+  const g = env > .42 ? Math.pow(env / .42, -.45) : 1;
+  L[i] *= g * 1.3; R[i] *= g * 1.3;
+}
+const LOOK = 240;
+let lim = 1;
+const need = new Float32Array(N);
+for (let i = 0; i < N; i++) { const a = Math.max(Math.abs(L[i]), Math.abs(R[i])); need[i] = a > .89 ? .89 / a : 1; }
+for (let i = 0; i < N; i++) {
+  let m = need[i];
+  for (let k = 8; k < LOOK; k += 8) if (i + k < N) m = Math.min(m, need[i + k]);
+  lim = m < lim ? m : lim + (m - lim) * .0008;
+  const fade = Math.min(1, i / (.05 * SR)) * Math.min(1, Math.max(0, DURATION - i / SR) / .5);
+  L[i] = Math.max(-.97, Math.min(.97, L[i] * lim)) * fade;
+  R[i] = Math.max(-.97, Math.min(.97, R[i] * lim)) * fade;
+}
+
+const frames = Math.round(DURATION * SR);
+const wav = Buffer.alloc(44 + frames * 4);
+wav.write('RIFF', 0); wav.writeUInt32LE(36 + frames * 4, 4); wav.write('WAVEfmt ', 8);
+wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(2, 22); wav.writeUInt32LE(SR, 24);
+wav.writeUInt32LE(SR * 4, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(frames * 4, 40);
+for (let i = 0; i < frames; i++) {
+  wav.writeInt16LE(Math.round(L[i] * 32767), 44 + i * 4);
+  wav.writeInt16LE(Math.round(R[i] * 32767), 46 + i * 4);
+}
+fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'out', 'audio.wav'), wav);
+console.log(`wrote out/audio.wav  ${DURATION.toFixed(2)}s  from ${cache.size} recorded sources`);
