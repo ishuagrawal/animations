@@ -399,7 +399,7 @@ export function whale() {
 }
 
 // ---------------------------------------------------------------- envelope birds
-function birds(count, flocks, seed) {
+export function birds(count, flocks, seed) {
   const r = rng(seed);
   // two swept wings and a little envelope body, modelled flying toward +x
   const tri = [
