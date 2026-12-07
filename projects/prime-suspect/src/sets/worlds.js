@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import { metropolis } from './metropolis.js';
 import { instanced } from './city.js';
 import { haze, traffic } from './kit.js';
+import { facadeMat } from './facade.js';
+import { sheet } from './falls.js';
 import { canvasTex, signTexture } from './art.js';
-import { glow, neon, screen, skyMat, toon } from '../gfx/materials.js';
+import { custom, glow, neon, screen, skyMat, toon } from '../gfx/materials.js';
 import { FONT, burst, splatter } from '../gfx/overlay.js';
 import { rng, TAU } from '../core/util.js';
 
@@ -48,6 +50,67 @@ function hoardingTex(seed, word) {
 // ---------------------------------------------------------------- the night city (one geography for the whole film)
 // The spire we stand on is at the origin (its tip at y = 0). Far left stands RSA-2048, far right the
 // lattice cathedral, between them the RSA-896 monolith. Screens can all be flipped at once.
+// The great cut in the middle of the city: the same Data Falls we later fly down.
+export const CHASM = { w: 52, z0: -545, z1: -42 };
+function chasm(group, updates) {
+  const r = rng(909);
+  const { w, z0, z1 } = CHASM;
+  // streets at the foot of the city, split down the middle
+  const streets = custom(/* glsl */`
+    void main() {
+      vec2 q = vW.xz;
+      vec2 g = abs(fract(q / 38.0 + .5) - .5) * 38.0;
+      float road = 1.0 - smoothstep(2.2, 3.0, min(g.x, g.y));
+      float line = 1.0 - smoothstep(.25, .6, min(g.x, g.y));
+      vec3 c = mix(vec3(.035, .03, .13), vec3(.09, .08, .26), road);
+      float flow = step(.55, vnoise(vec2((q.x + q.y) * .09 - uTime * 3.0, floor((q.x - q.y) / 38.0))));
+      c += line * mix(vec3(.9, .55, .25), vec3(.2, .75, 1.0), step(g.x, g.y)) * (.35 + flow);
+      float edge = smoothstep(%EDGE%, 0.0, abs(abs(q.x) - %W%)) * step(q.y, %Z1%) * step(%Z0%, q.y);
+      c += vec3(1.2, .72, .45) * edge;
+      oColor = vec4(fogged(c, vW, .85), 0.0);
+      writeND(vW, vec3(0.0, 1.0, 0.0));
+    }`.replace('%EDGE%', '7.0').replace('%W%', w.toFixed(1)).replace('%Z1%', z1.toFixed(1)).replace('%Z0%', z0.toFixed(1)), {});
+  const slab = (x0, x1, a, b) => add(group, new THREE.PlaneGeometry(x1 - x0, b - a), streets, [(x0 + x1) / 2, -260, (a + b) / 2], [-Math.PI / 2, 0, 0]);
+  slab(-900, -w, -1300, 340); slab(w, 900, -1300, 340); slab(-w, w, -1300, z0); slab(-w, w, z1, 340);
+  // walls going down into it
+  const blocks = [], strips = [];
+  const place = (x, z, sx, sz) => {
+    for (let y = -520; y < -262;) {
+      const h = Math.min(-261 - y, r.range(18, 44));
+      const j = r.range(0, 7);
+      blocks.push({ p: [x + Math.sign(x) * j * (sx > sz ? 1 : 0), y + h / 2, z], s: [sx, h, sz], info: [r() * 99, r.pick([0, 1, 2, 5, 7]), r.int(0, 3), 0] });
+      y += h;
+      if (r() < .45) strips.push({ p: [x - Math.sign(x) * (sx / 2 - j * 0 + .4), y, z], s: [.5, .6, sz * .9], c: r.pick(['#19e6ff', '#ff2bb0', '#ffc860']) });
+    }
+  };
+  for (const side of [-1, 1]) for (let z = z0; z < z1; z += 26) place(side * (w + 20), z + 13, 40, 25);
+  for (let x = -w; x < w; x += 26) { place(x + 13, z0 - 20, 25, 40); place(x + 13, z1 + 20, 25, 40); }
+  group.add(instanced(new THREE.BoxGeometry(1, 1, 1), facadeMat({ light: '#2a3a90', dark: '#10164a', line: '#04061e', windows: ['#ffb450', '#2ad0e8', '#e03a9c', '#ffd890'], lit: .42, boost: 1, tile: 17, farWin: .4 }), blocks, true));
+  group.add(instanced(new THREE.BoxGeometry(1, 1, 1), neon('#ffffff', 1.7, { fog: .4 }), strips));
+  // light pouring over the lip
+  for (let i = 0; i < 18; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = z0 + 30 + (i / 18) * (z1 - z0 - 60) + r.range(-8, 8);
+    const wd = r.range(10, 22);
+    group.add(sheet([side * (w - 1.5), -261, z], [side * .25, 0, 1], [-side, 0, .1], wd, r.range(130, 230), r.range(5, 11), { deep: i % 5 === 2 ? '#0c78c0' : '#c8641c', hot: i % 5 === 2 ? '#b8fff4' : '#ffe9a8', speed: r.range(34, 52), seed: i * 3.1, int: 1.05 }).mesh);
+  }
+  const pool = custom(/* glsl */`
+    void main() {
+      vec2 q = vW.xz * .018;
+      vec2 s = q + vec2(vnoise(q * 1.3 + uTime * .12), vnoise(q * 1.7 - uTime * .1)) * 2.6;
+      float n = vnoise(s * 2.0) * .6 + vnoise(s * 5.0) * .3 + vnoise(s * 11.0) * .1;
+      vec3 c = mix(vec3(.3, .06, .42), vec3(1.0, .36, .55), smoothstep(.3, .62, n));
+      c = mix(c, vec3(1.35, .95, .5), smoothstep(.62, .8, n));
+      oColor = vec4(fogged(c, vW, .2), 0.0);
+      writeND(vW, vec3(0.0, 1.0, 0.0));
+    }`, {});
+  add(group, new THREE.PlaneGeometry(w * 2, z1 - z0), pool, [0, -500, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
+  group.add(haze({ color: '#ffb078', w: w * 2.2, h: 130, p: [0, -400, -200], density: .5, scale: 3, speed: .03, seed: 4 }));
+  group.add(haze({ color: '#c060c0', w: w * 2.2, h: 150, p: [0, -380, -420], density: .5, scale: 3, speed: .03, seed: 8 }));
+  // a curtain of warm air standing over the whole cut
+  for (const [z, k] of [[-120, .2], [-250, .18], [-390, .16]]) add(group, new THREE.PlaneGeometry(w * 3, 210), glow('#ffa468', k), [0, -255, z]);
+}
+
 export const LANDMARKS = { colossus: [-430, -260, -900], mono: [150, -260, -520], lattice: [470, -140, -820], beacon: [-170, -260, -330] };
 
 // The first lock: RSA-896, seen from across the city and from above the clouds (origin at its foot).
@@ -69,6 +132,7 @@ export function nightCity(o = {}) {
   const look = { light: '#3a3c9c', dark: '#12124a', line: '#070620', windows: ['#19e6ff', '#ff3ab0', '#ffc050', '#8ab0ff'], lit: .46, boost: 1.05 };
   const keepOut = (x, z) => {
     if (Math.hypot(x, z) < 26) return true;
+    if (Math.abs(x) < CHASM.w + 16 && z < CHASM.z1 + 8 && z > CHASM.z0 - 8) return true;
     for (const k of ['colossus', 'mono', 'lattice', 'beacon']) { const p = LANDMARKS[k]; if (Math.hypot(x - p[0], z - p[2]) < (k === 'colossus' ? 120 : 52)) return true; }
     return null;
   };
@@ -80,6 +144,8 @@ export function nightCity(o = {}) {
   const far = metropolis({ seed: 35, x: [-760, 760], z: [-1060, -610], cell: 50, base: -260, h: [90, 260], signs: 0, clear: keepOut, detail: () => 1,
     look: { light: '#4a2c8c', dark: '#1c1458', line: '#0c0a34', windows: ['#ff4a9c', '#6a8aff', '#ffb060', '#4ad8ff'], lit: .36, boost: 1, tile: 22 }, trim: '#2c1c70' });
   group.add(near, midL, midR, midC, far);
+
+  chasm(group, updates);
 
   // our spire
   const spire = new THREE.Group(); group.add(spire);
@@ -178,8 +244,8 @@ export function nightCity(o = {}) {
   // public screens: dressed with adverts until the rumour takes them over
   const boards = [];
   if (screens) {
-    const ads = [hoardingTex(3, 'TRUST'), hoardingTex(11, 'VAULT'), hoardingTex(21, 'LOCKED'), hoardingTex(41, 'SAFE')];
-    const spots = [[-74, -92, -96, 30], [66, -80, -112, 34], [-18, -128, -150, 38], [112, -60, -60, 26], [-124, -66, -176, 34], [18, -92, -240, 40], [-60, -40, -330, 46], [96, -48, -300, 40],
+    const ads = [hoardingTex(3, ''), hoardingTex(11, 'VAULT'), hoardingTex(21, ''), hoardingTex(41, '')];
+    const spots = [[-74, -92, -96, 30], [66, -80, -112, 34], [-96, -128, -150, 38], [112, -60, -60, 26], [-124, -66, -176, 34], [86, -92, -240, 40], [-60, -40, -330, 46], [96, -48, -300, 40],
       [-220, -80, -230, 52], [230, -60, -270, 50], [40, -20, -420, 56], [-120, -10, -470, 60], [300, -20, -430, 66], [-300, 0, -520, 70], [180, 20, -640, 70], [-30, 10, -690, 84]];
     spots.forEach(([x, yy, z, w], i) => {
       const g2 = new THREE.Group(); g2.position.set(x, yy, z); g2.lookAt(0, yy + 10, 120); group.add(g2);

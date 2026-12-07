@@ -73,33 +73,36 @@ function halftoneFill(g, x, y, w, h, color, cell = 14, from = 0, to = 6) {
   }
 }
 
-// Full-bleed alarm screen: "AI BROKE RSA-2048?!" in a handful of loud layouts.
+// Alarm screens for the rumour: one headline, the rest pure symbol.
 export function rumorTexture(variant) {
   const sets = [
-    { bg: '#ff1f4f', ink: '#fff6f0', alt: '#0a0618', lines: ['AI BROKE', 'RSA-2048?!'] },
-    { bg: '#ffe23c', ink: '#0a0618', alt: '#ff1fb4', lines: ['IS YOUR', 'BANK OPEN?'] },
-    { bg: '#12e0ff', ink: '#0a0618', alt: '#ffffff', lines: ['ENCRYPTION', 'IS DEAD??'] },
-    { bg: '#0a0618', ink: '#ff2bb0', alt: '#19e6ff', lines: ['SOMEONE', 'SAYS…'] },
-    { bg: '#7a2bff', ink: '#ffffff', alt: '#ffe23c', lines: ['WHICH', 'LAB?!'] },
-    { bg: '#0a0618', ink: '#ffe23c', alt: '#ff2547', lines: ['NO PROOF', 'POSTED'] },
+    { bg: '#ff1f4f', ink: '#fff6f0', alt: '#0a0618', kind: 'head' },
+    { bg: '#0a0618', ink: '#ff2f55', alt: '#19e6ff', kind: 'lock' },
+    { bg: '#ffe23c', ink: '#0a0618', alt: '#ff1fb4', kind: 'what' },
+    { bg: '#ff2bb0', ink: '#ffffff', alt: '#0a0618', kind: 'lock' },
   ];
   const s = sets[variant % sets.length];
   return canvasTex(1024, 576, (g, W, H) => {
     g.fillStyle = s.bg; g.fillRect(0, 0, W, H);
     halftoneFill(g, 0, 0, W, H, 'rgba(0,0,0,.22)', 16, 0, 7);
+    burst(g, W / 2, H / 2, 520, 3 + variant, 'rgba(255,255,255,.16)', { n: 20, inner: .5 });
     g.save(); g.translate(W / 2, H / 2); g.rotate(-.04);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    s.lines.forEach((l, i) => {
-      const size = fit(g, l, FONT.comic, 230, W - 80);
-      const y = (i - (s.lines.length - 1) / 2) * 210;
-      g.fillStyle = s.alt; g.fillText(l, 11, y + 11);
-      g.lineWidth = size * .05; g.strokeStyle = s.bg === '#0a0618' ? '#000' : s.alt; g.strokeText(l, 0, y);
-      g.fillStyle = s.ink; g.fillText(l, 0, y);
-    });
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter'; g.miterLimit = 2;
+    const word = (t, y, size) => {
+      fit(g, t, FONT.comic, size, W - 90);
+      g.fillStyle = s.alt; g.fillText(t, 13, y + 13);
+      g.lineWidth = 12; g.strokeStyle = s.alt; g.strokeText(t, 0, y);
+      g.fillStyle = s.ink; g.fillText(t, 0, y);
+    };
+    if (s.kind === 'head') { word('RSA-2048', -112, 260); word('BROKEN?!', 134, 270); }
+    else if (s.kind === 'what') word('?!', 20, 520);
+    else {
+      // a padlock sprung open
+      g.strokeStyle = s.ink; g.lineWidth = 54; g.beginPath(); g.arc(-96, -96, 104, Math.PI * .96, Math.PI * 2.04); g.lineTo(8, -14); g.stroke();
+      g.fillStyle = s.ink; g.fillRect(-70, -26, 300, 236);
+      g.fillStyle = s.bg; g.beginPath(); g.arc(80, 62, 38, 0, TAU); g.fill(); g.fillRect(64, 70, 32, 84);
+    }
     g.restore();
-    g.fillStyle = '#0a0618'; g.fillRect(0, H - 58, W, 58);
-    g.fillStyle = '#ffffff'; g.font = `bold 28px ${FONT.mono}`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    g.fillText('● TRENDING  #RSA  #AI  UNVERIFIED  ● TRENDING  #RSA  #AI  UNVERIFIED', 20, H - 29);
   });
 }
 
@@ -121,13 +124,10 @@ export function wantedTexture() {
     // headline
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const x = W * .76;
-    g.fillStyle = '#ff1f4f'; g.save(); g.translate(x, 245); g.rotate(-.02);
-    fit(g, 'WANTED', FONT.heavy, 400, W * .43); g.fillStyle = '#19e6ff'; g.fillText('WANTED', -12, 0); g.fillStyle = '#ff1f4f'; g.fillText('WANTED', 0, 0); g.restore();
-    g.fillStyle = '#0a0618';
-    fit(g, 'WHO CRACKED RSA?', FONT.heavy, 130, W * .43); g.fillText('WHO CRACKED RSA?', x, 520);
-    g.fillRect(x - 440, 610, 880, 14);
-    fit(g, 'PRIME', FONT.comic, 220, W * .4); g.fillStyle = '#ff1fb4'; g.fillText('PRIME', x + 8, 748); g.fillStyle = '#0a0618'; g.fillText('PRIME', x, 740);
-    fit(g, 'SUSPECT', FONT.comic, 220, W * .4); g.fillStyle = '#ff1fb4'; g.fillText('SUSPECT', x + 8, 928); g.fillStyle = '#0a0618'; g.fillText('SUSPECT', x, 920);
+    g.save(); g.translate(x, 330); g.rotate(-.03);
+    fit(g, 'WANTED', FONT.heavy, 420, W * .43); g.fillStyle = '#19e6ff'; g.fillText('WANTED', -13, 0); g.fillStyle = '#ff1f4f'; g.fillText('WANTED', 0, 0); g.restore();
+    g.fillStyle = '#0a0618'; g.fillRect(x - 440, 540, 880, 18);
+    fit(g, 'FOR RSA-2048', FONT.comic, 190, W * .42); g.fillStyle = '#ff1fb4'; g.fillText('FOR RSA-2048', x + 8, 728); g.fillStyle = '#0a0618'; g.fillText('FOR RSA-2048', x, 720);
     splatter(g, W * .52, H * .2, 260, 90, 4, '#ff1f4f');
     splatter(g, W * .97, H * .85, 220, 70, 9, '#0a0618');
   });

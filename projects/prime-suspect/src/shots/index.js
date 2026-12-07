@@ -1,6 +1,7 @@
 import { TIMELINE } from '../timeline.js';
 import { stage, look } from './common.js';
 import { journey } from './journey.js';
+import { open } from './open.js';
 
 const placeholder = id => () => {
   const { scene, camera } = stage(40);
@@ -8,5 +9,5 @@ const placeholder = id => () => {
   return { scene, camera, frame(t, c) { c.g.fillStyle = '#fff'; c.g.font = '90px "Bangers"'; c.g.fillText(id, 100, 160); return {}; } };
 };
 
-const acts = { ...journey };
+const acts = { ...open, ...journey };
 export const SHOTS = Object.fromEntries(TIMELINE.map(s => [s.id, acts[s.id] || placeholder(s.id)]));

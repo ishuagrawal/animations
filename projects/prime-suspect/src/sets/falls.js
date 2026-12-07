@@ -57,7 +57,7 @@ const flowMat = (o) => custom(FLOW, {
 });
 
 // A sheet of water leaving a ledge: arcs out by `reach` along `out`, then drops.
-function sheet(top, across, out, w, drop, reach, o) {
+export function sheet(top, across, out, w, drop, reach, o) {
   const nu = 10, nv = 48;
   const pos = [], uv = [], idx = [];
   const a = new THREE.Vector3(...across).normalize(), n = new THREE.Vector3(...out).normalize();
