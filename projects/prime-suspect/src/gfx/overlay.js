@@ -187,3 +187,23 @@ export function typeTag(g, t, text, x, y, o = {}) {
   g.fillText(text.slice(0, n) + (n < text.length || Math.floor(t * 4) % 2 ? '▌' : ''), ax + 20, y + size * .92);
   g.restore();
 }
+
+// A small interface chip naming the ability on screen: orange dot, mono type. Pops in at t = 0.
+export function chip(g, t, text, x, y, o = {}) {
+  const { size = 34, dot = '#da7758', out = 1e9, align = 'left', blink = true } = o;
+  if (t < 0 || t > out) return;
+  g.save();
+  font(g, size, FONT.mono, 'bold');
+  const w = g.measureText(text).width + size * 2.4, h = size * 1.9;
+  const ax = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  const k = ease.outBack(invLerp(0, .2, t), 2) * (1 - invLerp(out - .15, out, t));
+  g.translate(ax + w / 2, y + h / 2); g.scale(k, k); g.translate(-w / 2, -h / 2);
+  g.fillStyle = 'rgba(10,6,28,.84)';
+  g.beginPath(); g.roundRect(0, 0, w, h, h * .26); g.fill();
+  g.strokeStyle = 'rgba(218,119,88,.9)'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = blink && Math.floor(t * 5) % 2 ? '#ffb092' : dot;
+  g.beginPath(); g.arc(size * .95, h / 2, size * .3, 0, TAU); g.fill();
+  g.fillStyle = '#fff4ec'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillText(text, size * 1.65, h * .54);
+  g.restore();
+}

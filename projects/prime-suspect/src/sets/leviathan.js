@@ -10,8 +10,9 @@ const add = (g, geo, mat, p = [0, 0, 0], r = null) => { const m = new THREE.Mesh
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------------------------------------------------------------- sky with aurora
-function auroraSky() {
+export function auroraSky() {
   const m = custom(/* glsl */`
+    uniform float uHot;
     void main() {
       vec3 d = normalize(vW - cameraPosition);
       float y = d.y, az = atan(d.x, -d.z);
@@ -42,15 +43,18 @@ function auroraSky() {
       vec2 f = fract(bp) - .5 - (vec2(h21(floor(bp)), h21(floor(bp) + 7.0)) - .5) * .7;
       float big = step(.9, h21(floor(bp) + 11.0)) * (exp(-abs(f.x) * 90.0 - abs(f.y) * 14.0) + exp(-abs(f.y) * 90.0 - abs(f.x) * 14.0));
       c += big * smoothstep(.16, .4, y) * (.6 + .4 * sin(uTime * 3.0 + h21(floor(bp)) * 40.0));
+      // the alarm: the same sky printed in reds
+      float lum = dot(c, vec3(.3, .5, .2));
+      c = mix(c, vec3(lum * 2.4, lum * .28, lum * .55), uHot);
       oColor = vec4(c, 0.0);
       oNormal = vec4(0.0, 0.0, 1.0, 5000.0);
-    }`, {}, { side: THREE.BackSide, depthWrite: false });
+    }`, { uHot: { value: 0 } }, { side: THREE.BackSide, depthWrite: false });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(3200, 48, 24), m);
   sky.frustumCulled = false; sky.renderOrder = -10;
   return sky;
 }
 
-function moon(radius) {
+export function moon(radius) {
   return new THREE.Mesh(new THREE.CircleGeometry(radius, 96), custom(/* glsl */`
     void main() {
       vec2 p = vUv * 2.0 - 1.0;
@@ -79,14 +83,17 @@ float seaH(vec2 p, float t) {
 
 const CLOUD = /* glsl */`
 // four inks: shadow violet, mauve, rose, cream
+uniform float uHot;
 vec3 cloudInk(float l) {
   vec3 c = mix(vec3(.07, .05, .25), vec3(.17, .11, .43), smoothstep(.22, .29, l));
   c = mix(c, vec3(.36, .22, .6), smoothstep(.48, .55, l));
   c = mix(c, vec3(.68, .38, .66), smoothstep(.72, .78, l));
-  return mix(c, vec3(1.0, .72, .74), smoothstep(.9, .93, l));
+  c = mix(c, vec3(1.0, .72, .74), smoothstep(.9, .93, l));
+  float lum = dot(c, vec3(.3, .5, .2));
+  return mix(c, vec3(lum * 1.9, lum * .26, lum * .52), uHot);
 }`;
 
-function cloudSea() {
+export function cloudSea() {
   const mat = custom(CLOUD + NOISE + /* glsl */`
     void main() {
       vec2 p = vW.xz;
@@ -105,7 +112,7 @@ function cloudSea() {
       c = mix(c, vec3(.2, .85, .9), low * smoothstep(.62, .8, vn(p * .0031 + 40.0)) * .5);
       oColor = vec4(fogged(c, vW, 1.0), 0.0);
       oNormal = vec4(0.0, 0.0, .45, -(viewMatrix * vec4(vW, 1.0)).z);
-    }`, {}, {
+    }`, { uHot: { value: 0 } }, {
     vertexShader: NOISE + /* glsl */`
       out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vLN; out vec2 vUv; out vec3 vTint;
       uniform float uTime;
@@ -138,7 +145,7 @@ export function cloudPuffs(items) {
       c = mix(c, vec3(1.1, .62, .42), smoothstep(-.35, -.95, N.y) * .75);
       oColor = vec4(fogged(c, vW, 1.0), 0.0);
       oNormal = vec4(0.0, 0.0, .45, -(viewMatrix * vec4(vW, 1.0)).z);
-    }`, {}, {
+    }`, { uHot: { value: 0 } }, {
     vertexShader: /* glsl */`
       out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vLN; out vec2 vUv; out vec3 vTint;
       float h3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
