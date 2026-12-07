@@ -240,7 +240,7 @@ void main() {
     lines += line * (.18 + pulse * 1.5) * smoothstep(.06, .16, s);
   }
   c += vec3(.35, .95, 1.0) * lines * uLife;
-  float fr = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+  float fr = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 2.4);
   c += mix(vec3(1.0, .42, .45), vec3(.16, .55, .95), smoothstep(-.4, .4, N.y)) * fr * .85;
   oColor = vec4(fogged(c, vW, .8), 0.0);
   writeND(vW, N);

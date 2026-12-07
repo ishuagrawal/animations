@@ -56,7 +56,8 @@ function overlook() {
       const turn = smooth(4.7, 5.15, c.tt) * (1 - smooth(5.95, 6.25, c.tt));
       hero.root.rotation.y = Math.PI - turn * 2.3;
       hero.face(turn > .6 ? { shape: 1 } : { glint: 1 });
-      hero.flow.set(lerp(1.15, -1.5, turn) + Math.sin(t * 1.4) * .2, .22, lerp(.5, -.6, turn)); hero.flutter = .8;
+      const sweep = lerp(.41, -2.76, turn) + Math.sin(t * 1.4) * .12;
+      hero.flow.set(Math.cos(sweep) * 1.35, .22, Math.sin(sweep) * 1.35); hero.flutter = .8;
       hero.update(c.tt);
       const cam = [lerp(54, 9, k), lerp(78, 11, k), lerp(168, 21, k)];
       look(camera, cam, [lerp(-14, -4, k), lerp(-60, -9, k), lerp(-230, -70, k)], lerp(-.045, 0, k), lerp(46, 52, k));

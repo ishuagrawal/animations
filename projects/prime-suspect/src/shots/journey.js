@@ -122,7 +122,7 @@ function fallsShot() {
         focus: dist, range: 190, mis: 3.8, bloom: .66, bloomTh: .95, anam: .08, ca: .012, vig: .4, half: .17, oil: .6, oilNear: 190, oilFar: 600, oilRad: 6,
         sat: 1.16, contrast: 1.1, lift: [.008, .006, .038], rimW: 3,
         zoom: clamp(1 - t * 2.6) * .8, speedC: [.5, .55], speed: clamp(1 - t * .9) * .35,
-        flash: ease.in(invLerp(T - .42, T, t)), flashCol: '#e9dcff',
+        flash: ease.in(invLerp(T - .28, T, t)), flashCol: '#e9dcff',
       };
     },
   };
@@ -237,7 +237,7 @@ function leviathanShot() {
       return {
         focus: far, range: Math.max(60, far * .9), mis: 3.6, bloom: .82, bloomTh: .93, anam: .1, ca: .01, vig: .36, half: .17,
         oil: .55 * smooth(3.0, 5.0, t), oilNear: 520, oilFar: 1300, oilRad: 7, sat: 1.15, contrast: 1.07, lift: [.01, .004, .04], rimW: 3,
-        flash: 1 - smooth(0, .6, t), flashCol: '#e9dcff',
+        flash: 1 - smooth(0, .36, t), flashCol: '#e9dcff',
       };
     },
   };

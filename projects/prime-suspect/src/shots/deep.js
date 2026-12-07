@@ -49,7 +49,7 @@ function lattice(keep, range, thick = .2, bright = 1.5) {
         const d = Math.hypot(n.p[0] - origin[0], n.p[1] - origin[1], n.p[2] - origin[2]);
         const ring = front > 0 ? Math.exp(-((d - front) ** 2) / 70) : 0;
         vv.set(...n.p);
-        const clear = eye ? smooth(26, 80, vv.distanceTo(eye)) : 1;
+        const clear = eye ? smooth(50, 170, vv.distanceTo(eye)) * .74 : 1;
         nodeMesh.setMatrixAt(i, m4.compose(vv, qq.identity(), ss.setScalar((1 + ring * 2.2 + Math.sin(t * 2.4 + d * .14) * .13) * clear)));
       });
       nodeMesh.instanceMatrix.needsUpdate = true;
@@ -177,7 +177,7 @@ function latticeShot() {
       look(camera, cam, aim, lerp(.03, -.02, near), lerp(52, 56, rise) - near * 10);
       touch.quaternion.copy(camera.quaternion); ring.quaternion.copy(camera.quaternion);
       return { focus: camera.position.distanceTo(hero.root.position), range: 220, mis: 4.5, bloom: .8, bloomTh: .88, anam: .2, vig: .5, half: .17, oil: .45, oilNear: 420, oilFar: 1200,
-        sat: 1.14, contrast: 1.07, lift: [0, .012, .04], rimW: 4, flash: Math.max(clamp(1 - t * 3.5) * .85, (a > 0 && a < .08) ? .55 : 0), flashCol: t < 1 ? '#ff5a74' : '#c8fff4' };
+        sat: 1.14, contrast: 1.07, lift: [0, .012, .04], rimW: 4, flash: Math.max(clamp(1 - t * 4) * .6, (a > 0 && a < .08) ? .55 : 0), flashCol: t < 1 ? '#ff5a74' : '#c8fff4' };
     },
   };
 }
@@ -418,7 +418,7 @@ function sealed() {
       const k = ease.inOut(clamp(c.u));
       look(camera, [lerp(-9, 2, k), lerp(14, 10.5, k), lerp(40, 28, k)], [0, lerp(4, 4.6, k), 0], lerp(-.07, .02, k));
       if (t > .6) typeTag(c.g, t - .6, 'DEC 5 · A WEAKNESS FOUND · NOT NAMED', 84, 954, { size: 34, color: '#ffe0a0' });
-      return cityPost({ focus: camera.position.distanceTo(caseG.position), range: 16, mis: 8, oil: .6, oilNear: 60, oilFar: 300, bloom: .75, vig: .6, flash: clamp(1 - t * 3.2), flashCol: '#fff0c8' });
+      return cityPost({ focus: camera.position.distanceTo(caseG.position), range: 16, mis: 8, oil: .6, oilNear: 60, oilFar: 300, bloom: .75, vig: .6, flash: clamp(1 - t * 5) * .8, flashCol: '#fff0c8' });
     },
   };
 }

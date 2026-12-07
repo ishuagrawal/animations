@@ -326,7 +326,7 @@ function impostor() {
   const hero = agentClawd('magenta').addTo(scene);
   hero.root.scale.setScalar(.82);
   // the search beam
-  const beam = put(scene, planeGeo(1, 1), glow('#8ff4ff', 1.05, { shape: 2 }), [0, 0, 0]);
+  const beam = put(scene, planeGeo(1, 1), glow('#8ff4ff', .68, { shape: 2 }), [0, 0, 0]);
   beam.geometry.translate(0, .5, 0);
   const spot = put(scene, planeGeo(19, 19), glow('#bff8ff', 1.4, { shape: 3 }), [0, 1.8, 2], [-Math.PI / 2, 0, 0]);
   const steam = motes(260, [50, 18, 22], ['#7ac8d8', '#c890d8'], .8, 55, { intensity: .4 });
@@ -663,7 +663,8 @@ function finale() {
       const wave = smooth(2.3, 2.6, tt) * (1 - smooth(3.7, 4.0, tt));
       hero.arm(0, wave * (.9 + Math.sin(tt * 10) * .3), 0);
       hero.face(turn > .6 ? { shape: 1 } : { glint: 1, open: tt > 1.6 && tt < 1.73 ? .05 : 1 });
-      hero.flow.set(lerp(1.2, -1.5, turn) + Math.sin(t * 1.4) * .2, .2, lerp(.5, -.6, turn)); hero.flutter = .8;
+      const sweep = lerp(.41, -2.76, turn) + Math.sin(t * 1.4) * .12;
+      hero.flow.set(Math.cos(sweep) * 1.35, .2, Math.sin(sweep) * 1.35); hero.flutter = .8;
       hero.update(tt);
       look(camera, spline(t, CAM), spline(t, AIM), 0, keys(t, [[0, 50], [7.5, 52]]));
       const g = c.g;

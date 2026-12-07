@@ -23,6 +23,7 @@ float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32);
 void main() {
   vec2 px = 1.0 / uRes;
   vec4 c = texture(tColor, vUv);
+  c.rgb = (any(isnan(c.rgb)) || any(isinf(c.rgb))) ? vec3(0.0) : clamp(c.rgb, 0.0, 32.0);
   vec4 nd = texture(tND, vUv);
   float d = nd.a;
   // wobbling line weight, redrawn on twos

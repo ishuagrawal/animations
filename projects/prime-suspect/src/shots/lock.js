@@ -374,7 +374,7 @@ function split() {
       const push = ease.inOut(invLerp(1.5, c.dur + .2, t));
       look(camera, [lerp(-26, 3, ease.out(invLerp(0, 1.6, t))) + sh[0], lerp(36, 15, push) + sh[1], lerp(196, 100, push)], [lerp(0, 0, push), lerp(88, 92, push), -120], lerp(.07, -.01, ease.out(invLerp(0, 2, t))), lerp(54, 50, push));
       if (t > .9 && t < 2.5) typeTag(c.g, t - .9, 'RSA-896 FACTORED · SEPT 2026', 84, 78, { size: 30 });
-      return post({ focus: 150, range: 260, bloom: .85, ca: .016 + boom * .06, zoom: boom * 1.1, speedC: [.5, .45], flash: clamp(1 - t * 6), shake: [sh[2] * 10, 0] });
+      return post({ focus: 150, range: 260, bloom: .85, ca: .016 + boom * .06, zoom: boom * 1.1, speedC: [.5, .45], flash: clamp(1 - t * 6) * .72, shake: [sh[2] * 10, 0] });
     },
   };
 }
