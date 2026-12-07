@@ -39,6 +39,7 @@ void main() {
   }
   float edge = max(smoothstep(.018, .05, dd), smoothstep(.35, .75, dn) * .8);
   edge *= step(d, 2500.0);
+  edge *= clamp(dot(nd.rgb, nd.rgb), 0.0, 1.0);
   float lum = dot(c.rgb, vec3(.3, .55, .15));
   edge *= 1.0 - smoothstep(.8, 1.4, lum);
   edge *= 1.0 - smoothstep(220.0, 520.0, d) * .8;

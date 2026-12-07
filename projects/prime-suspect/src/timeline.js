@@ -12,9 +12,9 @@ const SHOTS = [
   ['rumor', 6],       // every screen turns red, from the horizon to us
   ['eyes', 3],
   ['title', 3],
-  ['dive', 8],        // leap: down past the WANTED screen
-  ['street', 11],     // ...into the undercity under the arches
-  ['ride', 9],        // up and out across the cyan rooftops
+  ['dive', 8],        // leap: down past the WANTED screen, into the chasm
+  ['falls', 12],      // the Data Falls
+  ['leviathan', 13],  // up through the clouds: a whale of light carries us there
   ['arrive', 4],      // the RSA-896 monolith
   ['swarm', 11],      // subagents
   ['impact', 3],

@@ -60,3 +60,19 @@ export const shake = (t, amp, freq = 14, seed = 0) => [noise1(t * freq, seed + 1
 
 // Animation "on twos": poses update 12 times a second while the camera moves at 24.
 export const onTwos = t => Math.floor(t * 12 + 1e-6) / 12;
+
+// Smooth path through timed points (Catmull-Rom with time-aware tangents): camera and flight paths.
+export function spline(t, k) {
+  const n = k.length;
+  if (t <= k[0][0]) return k[0][1].slice();
+  if (t >= k[n - 1][0]) return k[n - 1][1].slice();
+  let i = 1;
+  while (k[i][0] < t) i++;
+  const [t0, p0] = k[i - 1], [t1, p1] = k[i];
+  const tan = j => {
+    const a = k[Math.max(0, j - 1)], b = k[Math.min(n - 1, j + 1)];
+    return k[j][1].map((_, c) => (b[1][c] - a[1][c]) / Math.max(1e-6, b[0] - a[0]));
+  };
+  const m0 = tan(i - 1), m1 = tan(i), h = t1 - t0, u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+  return p0.map((_, c) => (2 * u3 - 3 * u2 + 1) * p0[c] + (u3 - 2 * u2 + u) * h * m0[c] + (-2 * u3 + 3 * u2) * p1[c] + (u3 - u2) * h * m1[c]);
+}

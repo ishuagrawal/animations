@@ -148,13 +148,13 @@ export function facadeAtlas() {
 export function facadeMat(o = {}) {
   const {
     light = '#3a3a8c', dark = '#14123c', line = '#07051c', windows = ['#19e6ff', '#ff2bb0', '#ffb23c', '#9ab8ff'],
-    lit = .45, boost = 1, duo = 0, tile = 16, glow = 1, sunX = .5,
+    lit = .45, boost = 1, duo = 0, tile = 16, glow = 1, sunX = .5, farWin = .62,
   } = o;
   const m = custom(/* glsl */`
     precision highp sampler2DArray;
     in vec4 vInfo; in vec3 vScale;
     uniform sampler2DArray uAtlas;
-    uniform vec3 uLight, uDark, uLine; uniform vec3 uWin[4]; uniform float uLit, uBoost, uDuo, uTile, uGlow, uSunX;
+    uniform vec3 uLight, uDark, uLine; uniform vec3 uWin[4]; uniform float uLit, uBoost, uDuo, uTile, uGlow, uSunX, uFarWin;
     void main() {
       vec3 N = normalize(vN);
       float seed = vInfo.x;
@@ -200,9 +200,12 @@ export function facadeMat(o = {}) {
         vec3 nc = uWin[int(mod(vInfo.z + 1.0 + floor(h21(vec2(floor(uv.x * 4.0), seed)) * 3.0), 4.0))];
         c = mix(c, nc * 1.7 * uGlow, neon);
         // far away the drawing melts into its average so it never crawls
-        float far = clamp((px - 3.0) / 6.0, 0.0, 1.0);
+        float far = clamp((px - 4.0) / 8.0, 0.0, 1.0);
         float cellOn = step(h31(vec3(floor(uv * vec2(8.0, 10.0)), seed)), uLit * .75);
-        vec3 avg = uDuo > .5 ? wallCol * .82 : wallCol * .8 + uWin[acc] * cellOn * .62 * uBoost;
+        // distant windows gather into floor lines instead of a checkerboard
+        float rowOn = step(.45, h21(vec2(floor(uv.y * 10.0), seed))) * (.55 + .45 * step(.3, fract(uv.y * 10.0)));
+        float lights = uFarWin < .5 ? rowOn * .5 + cellOn * .7 : cellOn;
+        vec3 avg = uDuo > .5 ? wallCol * .82 : wallCol * .8 + uWin[acc] * lights * uFarWin * uBoost;
         c = mix(c, avg, far);
         // corner shadow and ledge light
         float edge = (abs(vLN.x) > .5 ? (.5 - abs(vL.z)) * vScale.z : (.5 - abs(vL.x)) * vScale.x);
@@ -219,7 +222,7 @@ export function facadeMat(o = {}) {
     }`, {
     uAtlas: { value: facadeAtlas() }, uLight: { value: new THREE.Color(light) }, uDark: { value: new THREE.Color(dark) },
     uLine: { value: new THREE.Color(line) }, uWin: { value: windows.map(c => new THREE.Color(c)) },
-    uLit: { value: lit }, uBoost: { value: boost }, uDuo: { value: duo }, uTile: { value: tile }, uGlow: { value: glow }, uSunX: { value: sunX },
+    uLit: { value: lit }, uBoost: { value: boost }, uDuo: { value: duo }, uTile: { value: tile }, uGlow: { value: glow }, uSunX: { value: sunX }, uFarWin: { value: farWin },
   }, { defines: { USE_AINFO: '' } });
   m.userData.keepTextures = true;
   return m;

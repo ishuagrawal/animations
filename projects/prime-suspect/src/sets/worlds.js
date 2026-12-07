@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { metropolis } from './metropolis.js';
 import { instanced } from './city.js';
-import { cables, crowd, haze, merge, motorcycle, props, scatter, strut, traffic } from './kit.js';
+import { haze, traffic } from './kit.js';
 import { canvasTex, signTexture } from './art.js';
-import { custom, glow, mirrorFloor, neon, screen, skyMat, toon } from '../gfx/materials.js';
+import { glow, neon, screen, skyMat, toon } from '../gfx/materials.js';
 import { FONT, burst, splatter } from '../gfx/overlay.js';
 import { rng, TAU } from '../core/util.js';
 
@@ -45,232 +45,20 @@ function hoardingTex(seed, word) {
   });
 }
 
-// ---------------------------------------------------------------- the undercity street
-export function street() {
-  const group = new THREE.Group();
-  const r = rng(44);
-  const updates = [];
-  skyDome(group, { top: '#1a0a52', mid: '#5a1c8c', low: '#d85ab0', cloud: '#ff8ac0', stars: .2, clouds: .9 });
-
-  const floor = add(group, new THREE.PlaneGeometry(500, 900), mirrorFloor({ base: '#120c30', strength: 1.15, rough: 1, lanes: 9, curb: 21 }), [0, 0, -380], [-Math.PI / 2, 0, 0]);
-  floor.userData.noReflect = true;
-
-  // one riveted arch bay, spanning the road from x = -24 to 34
-  const bay = (() => {
-    const parts = [];
-    const cx = 5, rx = 29, ry = 27, y0 = 17;
-    const pt = (a, k) => [cx - Math.cos(a) * (rx + k), y0 + Math.sin(a) * (ry + k * .9), 0];
-    const N = 30;
-    for (let i = 0; i < N; i++) {
-      const a = i / N * Math.PI, b = (i + 1) / N * Math.PI;
-      for (const z of [-1.3, 1.3]) {
-        for (const k of [0, 3.6]) { const p = pt(a, k), q = pt(b, k); parts.push(strut([p[0], p[1], z], [q[0], q[1], z], 1.05)); }
-        const p = pt(a, 0), q = pt(i % 2 ? a : b, 3.6), s = pt(i % 2 ? b : a, 0);
-        parts.push(strut([p[0], p[1], z], [pt(a, 3.6)[0], pt(a, 3.6)[1], z], .5), strut([s[0], s[1], z], [q[0], q[1], z], .34));
-      }
-      if (i % 2 === 0) { const p = pt(a, 0), q = pt(a, 3.6); parts.push(strut([p[0], p[1], -1.3], [p[0], p[1], 1.3], .4), strut([q[0], q[1], -1.3], [q[0], q[1], 1.3], .4)); }
-    }
-    for (const x of [-24, 34]) {
-      parts.push(new THREE.BoxGeometry(3.4, 22, 4).translate(x, 11, 0), new THREE.BoxGeometry(4.6, 2.2, 5.2).translate(x, 1.1, 0), new THREE.BoxGeometry(4.4, 1.2, 5).translate(x, 22, 0));
-      for (const z of [-1.6, 1.6]) for (let y = 3; y < 20; y += 3.4) parts.push(strut([x - 1.9, y, z * 1.3], [x + 1.9, y + 3.4, z * 1.3], .22), strut([x + 1.9, y, z * 1.3], [x - 1.9, y + 3.4, z * 1.3], .22));
-    }
-    return merge(parts);
-  })();
-  const bays = [];
-  for (let i = 0; i < 13; i++) bays.push({ p: [0, 0, -22 - i * 36], s: [1, 1, 1], c: i % 2 ? '#14527a' : '#17627a' });
-  group.add(instanced(bay, toon('#ffffff', { rim: .55 }), bays));
-  // arch soffit lights and the rail deck they carry
-  const soffit = [], deck = [];
-  for (let i = 0; i < 13; i++) {
-    const z = -22 - i * 36;
-    for (let k = 2; k < 29; k += 1.5) {
-      const a = k / 30 * Math.PI;
-      soffit.push({ p: [5 - Math.cos(a) * 28.2, 17 + Math.sin(a) * 26.2, z + 1.9], s: [.32, .32, .32], c: i % 3 === 0 ? '#ff6ad0' : '#6af0ff' });
-    }
-    for (const x of [-15, 5, 25]) deck.push({ p: [x, 49.4, z - 18], s: [1.2, 2.2, 38], c: '#101a52' });
-    for (let k = 0; k < 6; k++) deck.push({ p: [5, 50.8, z - k * 6], s: [42, .5, 1.1], c: '#1c2470' });
-  }
-  group.add(instanced(BOX, neon('#ffffff', 2.2), soffit));
-  group.add(instanced(BOX, toon('#ffffff', { rim: .4 }), deck));
-  // a train sliding along the deck
-  const train = new THREE.Group(); group.add(train);
-  for (let i = 0; i < 6; i++) {
-    const car = new THREE.Group(); car.position.z = -i * 26; train.add(car);
-    add(car, new THREE.BoxGeometry(9, 8, 24), toon('#2a3a9a', { rim: 1 }), [0, 0, 0]);
-    for (const x of [-4.55, 4.55]) for (let k = -9; k <= 9; k += 3.6) add(car, new THREE.BoxGeometry(.1, 2.4, 2.4), neon(k % 2 ? '#fff0b0' : '#bfefff', 1.9), [x, .8, k]);
-    add(car, new THREE.BoxGeometry(9.2, .4, 24.2), neon('#ff2bb0', 1.8), [0, -2.4, 0]);
-  }
-  train.position.set(-8, 55.5, -80);
-  updates.push(t => { train.position.z = -260 + t * 46; });
-
-  // the street walls: towers behind the pillars, both sides
-  const night = { light: '#4a3aa0', dark: '#171250', line: '#08061e', windows: ['#19e6ff', '#ff4ab8', '#ffc45a', '#9ab8ff'], lit: .5, boost: 1.05 };
-  const left = metropolis({ seed: 5, x: [-92, -44], z: [-440, 10], cell: 24, h: [34, 92], look: { ...night, light: '#2a6aa0', dark: '#10205a', sunX: 1 }, signs: .7, detail: (x) => x > -50 ? 2 : 1, trim: '#1c3a78' });
-  const right = metropolis({ seed: 9, x: [48, 96], z: [-440, 0], cell: 24, h: [38, 100], look: { ...night, light: '#8a2a8c', dark: '#30104a', sunX: -1 }, signs: .7, detail: (x) => x < 54 ? 2 : 1, trim: '#5a1c68' });
-  const far = metropolis({ seed: 13, x: [-130, 150], z: [-760, -500], cell: 34, h: [60, 190], look: { ...night, light: '#8a5ab8', dark: '#4a2a80', lit: .55 }, signs: 0, detail: () => 1, trim: '#4a2a80' });
-  group.add(left, right, far);
-
-  // shopfronts glowing at pavement level
-  const glass = [], awn = [], bars = [];
-  for (let z = -6; z > -420; z -= 8.5) {
-    for (const [x, s] of [[-33.5, 1], [41, -1]]) {
-      const c = r.pick(['#ffd27a', '#7af0ff', '#ff7ac8', '#b0ffd8', '#ffb070']);
-      glass.push({ p: [x, 3.1, z], s: [.4, 5.2, 7.2], c });
-      for (let k = -3; k <= 3; k += 1.8) bars.push({ p: [x + s * .26, 3.1, z + k], s: [.12, 5.2, .22], c: '#120a2c' });
-      bars.push({ p: [x + s * .26, 4, z], s: [.12, .2, 7.2], c: '#120a2c' });
-      for (let k = 0; k < 3; k++) bars.push({ p: [x + s * .5, 1.4, z + r.range(-3, 3)], s: [.4, r.range(1.4, 3.4), r.range(.7, 1.6)], c: '#180c36' });
-      awn.push({ p: [x + s * 1.2, 6.4, z], s: [2.6, .35, 7.8], r: [0, 0, -s * .22], c: r.pick(['#b8246a', '#1c8a9a', '#6a32b8', '#c87a1c']) });
-    }
-  }
-  group.add(instanced(BOX, neon('#ffffff', .95), glass), instanced(BOX, toon('#ffffff', { rim: .5 }), awn), instanced(BOX, toon('#ffffff'), bars));
-  const words = ['NOODLES', 'KEYS CUT', 'OPEN 24H', 'RADIO', 'ARCADE', 'LOCKS', 'BODEGA', 'REPAIR'];
-  const colors = ['#ff2bb0', '#19e6ff', '#ffd23c', '#6bff9e'];
-  for (let i = 0; i < 44; i++) {
-    const side = i % 2 ? 1 : -1;
-    const vertical = r() < .5;
-    const m = add(group, new THREE.PlaneGeometry(vertical ? 2.6 : 9, vertical ? 10 : 4.2),
-      screen(signTexture(words[i % 8], colors[i % 4], { vertical, fill: r() < .3 }), { intensity: 1.15, seed: i }),
-      [side < 0 ? -30.5 : 38, r.range(8, 17), -14 - i * 9.4 - r() * 5]);
-    m.rotation.y = r() < .5 ? -side * .35 : -side * 1.2;
-  }
-
-  // the great hoarding at the end of the street, and two smaller ones
-  const hb = add(group, new THREE.PlaneGeometry(62, 42), screen(hoardingTex(3, 'TRUST'), { intensity: .9, scan: .08, fog: .12 }), [-3, 30, -196]);
-  add(group, new THREE.BoxGeometry(66, 46, 3), toon('#1a0c40'), [-3, 30, -198]);
-  for (let x = -30; x <= 24; x += 6) add(group, new THREE.BoxGeometry(1.4, .9, 1.4), neon('#fff6e0', 3), [x, 54, -195]);
-  for (const x of [-26, 20]) add(group, new THREE.BoxGeometry(2.4, 12, 2.4), toon('#241050'), [x, 4, -198]);
-  add(group, new THREE.PlaneGeometry(26, 40), screen(hoardingTex(11, 'VAULT'), { intensity: 1.0, fog: .35 }), [-40, 38, -150], [0, .55, 0]);
-  add(group, new THREE.PlaneGeometry(30, 20), screen(hoardingTex(21, 'LOCKED'), { intensity: 1.0, fog: .35 }), [52, 36, -170], [0, -.6, 0]);
-  add(group, new THREE.PlaneGeometry(260, 180), glow('#ff9ad8', .3), [-3, 24, -202]);
-  add(group, new THREE.PlaneGeometry(110, 80), glow('#d8fff8', .14), [-3, 28, -190]);
-
-  // life on the pavements
-  const folk = [];
-  for (let i = 0; i < 210; i++) {
-    const side = r() < .62 ? -1 : 1;
-    const x = side < 0 ? r.range(-31, -19) : r.range(27, 39);
-    folk.push({ p: [x, 0, -r.range(8, 330)], h: r.range(3.3, 4.3), speed: r() < .2 ? 0 : r.range(1, 2.6) * r.sign() });
-  }
-  const people = crowd(folk, { span: 360, axis: 'z', rim: '#7af4ff' });
-  group.add(people);
-  updates.push(t => people.userData.update(t));
-
-  const lamps = [];
-  for (let z = -12; z > -380; z -= 30) lamps.push({ k: 'streetLamp', p: [-18.5, 0, z], c: '#1a1450' }, { k: 'streetLamp', p: [26.5, 0, z - 15], ry: Math.PI, c: '#2a1048' });
-  scatter(group, lamps);
-  for (let z = -12; z > -380; z -= 30) {
-    add(group, new THREE.PlaneGeometry(5, 5), glow('#ffe0a8', 1.1), [-16.7, 7.9, z]);
-    add(group, new THREE.PlaneGeometry(5, 5), glow('#ff9ae0', 1.0), [24.7, 7.9, z - 15]);
-  }
-
-  // overhead wires and lanterns
-  const spans = [];
-  for (let z = -30; z > -300; z -= 23) spans.push([[-30, r.range(17, 26), z], [38, r.range(17, 26), z - r.range(-9, 9)], r.range(1.5, 4)]);
-  group.add(cables(spans, { lanterns: 7, seed: 12 }));
-
-  // distant cars
-  const cars = [];
-  for (let i = 0; i < 9; i++) {
-    const car = new THREE.Group();
-    add(car, new THREE.BoxGeometry(4.6, 2, 9), toon(r.pick(['#241464', '#102a6a', '#4a0c48']), { rim: 1 }), [0, 1.6, 0]);
-    add(car, new THREE.BoxGeometry(4, 1.6, 4.6), toon('#1a1050', { rim: 1.2 }), [0, 3.2, -.4]);
-    for (const x of [-1.5, 1.5]) { add(car, new THREE.BoxGeometry(.9, .5, .2), neon('#fff4c8', 3), [x, 1.7, 4.55]); add(car, new THREE.BoxGeometry(.9, .45, .2), neon('#ff2040', 3), [x, 1.7, -4.55]); }
-    group.add(car);
-    cars.push({ car, x: [-9, 0, 9, 18][i % 4], z: -70 - i * 33, v: (i % 4 < 2 ? 1 : -1) * r.range(14, 26) });
-  }
-  updates.push(t => cars.forEach(c => { c.car.position.set(c.x, 0, ((c.z + c.v * t + 430) % 380 + 380) % 380 - 430); c.car.rotation.y = c.v > 0 ? 0 : Math.PI; }));
-
-  // shafts of light falling between the arches, and low steam
-  for (let i = 0; i < 9; i++) {
-    const m = add(group, new THREE.PlaneGeometry(9, 52), glow(i % 2 ? '#6ae8ff' : '#ff8ad8', .13, { shape: 2 }), [-22 + r.range(0, 48), 23, -40 - i * 36], [0, r.range(-.4, .4), Math.PI + r.range(-.25, .25)]);
-    m.userData.noReflect = false;
-  }
-  for (const [z, c, dnst] of [[-60, '#6a3ac8', .42], [-120, '#c05ac0', .5], [-185, '#ffb0d8', .5]]) {
-    group.add(haze({ color: c, w: 120, h: 26, p: [2, 9, z], density: dnst, scale: 3, speed: .05, seed: z }));
-  }
-  group.userData = { update: t => updates.forEach(u => u(t)), hoarding: hb };
-  return group;
-}
-
-// ---------------------------------------------------------------- the cyan rooftops
-export function rooftops() {
-  const group = new THREE.Group();
-  const r = rng(71);
-  const updates = [];
-  skyDome(group, { top: '#030636', mid: '#0a1470', low: '#1a3ac8', cloud: '#2a5ae8', stars: .5, clouds: .6 });
-
-  // four bands of architecture, each printed in its own pair of inks
-  const near = metropolis({
-    seed: 3, x: [-190, 250], z: [-96, -52], cell: 22, base: -60, h: [52, 74], signs: 0, detail: () => 2, styles: [0, 1, 2, 3, 5],
-    look: { duo: 1, light: '#1cb0ff', dark: '#1c30e8', line: '#0c0e7c', windows: ['#f4ffff', '#9adcff', '#1cb0ff', '#ffffff'], lit: .16, tile: 14, glow: .55, sunX: -.8 },
-    trim: '#22b4ff', prop: ['#2ee0ff', '#1a50f0', '#0c9cff', '#102cc0'], lamps: ['#ff2547', '#ffffff', '#ff2bb0'],
-  });
-  const mid = metropolis({
-    seed: 8, x: [-260, 330], z: [-210, -128], cell: 28, base: -80, h: [76, 132], signs: 0, detail: () => 2, styles: [0, 1, 2, 5, 6],
-    look: { duo: 1, light: '#1e78ff', dark: '#1228a8', line: '#08104c', windows: ['#3af0ff', '#8ad8ff', '#ff3ab0', '#3af0ff'], lit: .2, tile: 17, glow: .8, sunX: -.8 },
-    trim: '#2a8cff', prop: ['#2468f0', '#1634b8', '#1a48d0', '#10248a'],
-  });
-  const back = metropolis({
-    seed: 15, x: [-360, 440], z: [-390, -260], cell: 36, base: -90, h: [120, 236], signs: 0, detail: () => 1, styles: [0, 2, 5],
-    clear: (x, z) => (x > 150 && x < 240 && z > -330) ? 40 : null,
-    look: { light: '#2430b0', dark: '#101666', line: '#070a34', windows: ['#ff2a6a', '#ff2bb0', '#3ad0ff', '#6a5aff'], lit: .3, boost: 1.15, tile: 20 }, trim: '#2030a0', prop: ['#182488', '#0e1660'],
-  });
-  const horizon = metropolis({
-    seed: 23, x: [-520, 600], z: [-660, -470], cell: 46, base: -100, h: [130, 300], signs: 0, detail: () => 0,
-    look: { light: '#141c70', dark: '#0a0e46', line: '#05072a', windows: ['#c02080', '#6a2ad0', '#2a6ad0', '#c03a5a'], lit: .28, boost: .95, tile: 30 },
-  });
-  group.add(near, mid, back, horizon);
-
-  // the one landmark roof from the reference's lower left: a great stepped skylight
-  const hero = new THREE.Group(); hero.position.set(-34, 0, -48); group.add(hero);
-  add(hero, new THREE.BoxGeometry(30, 60, 18), neon('#1cb0ff', .98, { fog: .2 }), [0, -32, 0]);
-  add(hero, new THREE.ConeGeometry(12, 17, 4).rotateY(Math.PI / 4), neon('#1c30e8', 1, { fog: .2 }), [0, 6.5, 0]);
-  for (let k = 1; k < 8; k++) add(hero, new THREE.BoxGeometry(17 - k * 2.1, .35, .4), neon('#7affff', 1.1), [0, -2 + k * 2.1, 8.6 - k * 1.05]);
-  for (let k = -13; k <= 13; k += 3.2) add(hero, new THREE.BoxGeometry(1.4, 9, .4), toon('#08187c'), [k, -9, 9.1]);
-  add(hero, new THREE.BoxGeometry(31, 1.2, 19), neon('#7adcff', 1, { fog: .2 }), [0, -1.8, 0]);
-  add(hero, new THREE.BoxGeometry(8, 60, .5), neon('#1c30e8', 1, { fog: .2 }), [11, -32, 9.1]);
-  const extra = [];
-  for (let i = 0; i < 46; i++) extra.push({ k: r.pick(['ac', 'vents', 'shed', 'dish', 'antenna', 'waterTower', 'skylight']), p: [r.range(-150, 190), -2 - r.range(0, 9), r.range(-60, -44)], ry: r.int(0, 3) * 1.57, s: r.range(.5, .95), c: r.pick(['#12d8ff', '#1a5af0', '#10a8ff', '#1436c8', '#08187c']) });
-  scatter(group, extra);
-  const skirt = [];
-  for (let x = -190; x < 240; x += 11) skirt.push({ p: [x + r.range(-3, 3), -24 - r.range(0, 8), -44], s: [r.range(7, 13), 26, 8], info: [r() * 90, r.pick([0, 1, 3, 5]), r.int(0, 3), 0] });
-  group.add(instanced(BOX, near.children[0].material, skirt, true));
-
-  // red and magenta light spines on the far towers
-  const spines = [];
-  for (const t of back.userData.list) {
-    if (r() < .45) {
-      const n = r.int(1, 4);
-      for (let k = 0; k < n; k++) spines.push({ p: [t.x - t.w / 2 + (k + .5) * t.w / n, -90 + t.h * r.range(.35, .65), t.z + t.d / 2 + .6], s: [.7, t.h * r.range(.2, .55), .4], c: r.pick(['#ff2547', '#ff2bb0', '#ff2bb0', '#7a3aff']) });
-    }
-  }
-  group.add(instanced(BOX, neon('#ffffff', 1.5, { fog: .5 }), spines));
-
-  // blue air between the bands
-  for (const [z, y, c, d, hh] of [[-112, -8, '#1a8aff', .6, 60], [-235, 10, '#2a4ae0', .6, 110], [-430, 20, '#3a1a9a', .55, 170]])
-    group.add(haze({ color: c, w: 900, h: hh, p: [30, y, z], density: d, scale: 7, speed: .012, seed: z }));
-
-  // printed-glitch dashes hanging in the sky
-  const dashes = [];
-  for (let i = 0; i < 260; i++) dashes.push({ p: [r.range(-220, 280), r.range(6, 110), r.range(-250, -110)], s: [Math.pow(r(), 3) * 24 + 1.5, r.range(.16, .5), .2], c: r.pick(['#ff2bb0', '#19e6ff', '#3a8aff', '#ff2547', '#6bffb0']) });
-  const dm = instanced(BOX, neon('#ffffff', 1.25, { fog: .4 }), dashes);
-  group.add(dm);
-  updates.push(t => { dm.position.x = Math.floor(t * 8) % 3 * .9 - .9; });
-
-  const fly = traffic([
-    [[-260, 46, -118], [320, 52, -118], 22, 60, '#ff2bb0', 6], [[320, 30, -116], [-260, 26, -116], 18, 72, '#7affff', 5],
-    [[-360, 96, -250], [440, 88, -250], 30, 52, '#ff4a6a', 5], [[440, 128, -420], [-360, 140, -420], 26, 44, '#8a7aff', 6],
-  ]);
-  group.add(fly);
-  updates.push(t => fly.userData.update(t));
-  group.userData = { update: t => updates.forEach(u => u(t)) };
-  return group;
-}
-
 // ---------------------------------------------------------------- the night city (one geography for the whole film)
 // The spire we stand on is at the origin (its tip at y = 0). Far left stands RSA-2048, far right the
 // lattice cathedral, between them the RSA-896 monolith. Screens can all be flipped at once.
 export const LANDMARKS = { colossus: [-430, -260, -900], mono: [150, -260, -520], lattice: [470, -140, -820], beacon: [-170, -260, -330] };
+
+// The first lock: RSA-896, seen from across the city and from above the clouds (origin at its foot).
+export function mono896() {
+  const mono = new THREE.Group();
+  add(mono, new THREE.BoxGeometry(34, 330, 18), toon('#34106c', { rim: .6, emissive: '#180638', fog: .4 }), [0, 165, 0]);
+  for (let k = 20; k < 330; k += 9) add(mono, new THREE.BoxGeometry(35, 1.1, 19), neon(k % 4 ? '#ff2bb0' : '#c89aff', 1.8, { fog: .2 }), [0, k, 0]);
+  add(mono, new THREE.PlaneGeometry(150, 380), glow('#ff2bb0', .4), [0, 180, -12]);
+  add(mono, new THREE.PlaneGeometry(60, 16), screen(signTexture('RSA-896', '#ff7ad0'), { intensity: 1.2, fog: .1 }), [0, 286, 12]);
+  return mono;
+}
 
 export function nightCity(o = {}) {
   const { screens = true } = o;
@@ -321,11 +109,8 @@ export function nightCity(o = {}) {
   add(colossus, new THREE.PlaneGeometry(620, 900), glow('#ff1f5a', .42, { }), [0, 300, -60]);
 
   // RSA-896: the smaller magenta monolith
-  const mono = new THREE.Group(); mono.position.set(...LANDMARKS.mono); group.add(mono);
-  add(mono, new THREE.BoxGeometry(34, 330, 18), toon('#34106c', { rim: .6, emissive: '#180638', fog: .4 }), [0, 165, 0]);
-  for (let k = 20; k < 330; k += 9) add(mono, new THREE.BoxGeometry(35, 1.1, 19), neon(k % 4 ? '#ff2bb0' : '#c89aff', 1.8, { fog: .2 }), [0, k, 0]);
-  add(mono, new THREE.PlaneGeometry(150, 380), glow('#ff2bb0', .4), [0, 180, -12]);
-  add(mono, new THREE.PlaneGeometry(60, 16), screen(signTexture('RSA-896', '#ff7ad0'), { intensity: 1.2, fog: .1 }), [0, 286, 12]);
+  const mono = mono896();
+  mono.position.set(...LANDMARKS.mono); group.add(mono);
 
   // the lattice cathedral: a skewed crystal frame of light
   const lat = new THREE.Group(); lat.position.set(...LANDMARKS.lattice); group.add(lat);
