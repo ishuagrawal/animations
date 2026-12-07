@@ -92,7 +92,7 @@ class Tail {
       const m = new THREE.Mesh(g, mat); m.frustumCulled = false;
       return m;
     };
-    this.cloth = mk(toon(color, { mask: 1, emissive: '#04313a', side: THREE.DoubleSide, rim: .4 }));
+    this.cloth = mk(toon(color, { mask: 1, emissive: '#04202a', side: THREE.DoubleSide, rim: .4 }));
     this.stripe = mk(neon(edge, 1.35, { mask: 1, side: THREE.DoubleSide }));
   }
   // anchor, flow (direction it streams), wave amplitude, time, phase. World space.
@@ -188,7 +188,7 @@ function makeGauntlet() {
 
 export class Clawd {
   constructor(o = {}) {
-    const { scarf = true, glowLift = '#2c0f10', color = ORANGE } = o;
+    const { scarf = true, glowLift = '#2c0f10', color = ORANGE, tint = ['#12a9c4', '#0d8ba6', '#c9fff6'] } = o;
     this.root = new THREE.Group();
     this.skin = toon(color, { mask: 1, emissive: glowLift, unique: true, rim: .35, dots: .8 });
     const skin = this.skin;
@@ -221,14 +221,14 @@ export class Clawd {
     this.tails = [];
     this.scarfOn = scarf;
     if (scarf) {
-      const band = new THREE.Mesh(box(8.42, .95, 4.84, .3), toon('#12a9c4', { mask: 1, emissive: '#04313a', rim: .4 }));
+      const band = new THREE.Mesh(box(8.42, .95, 4.84, .3), toon(tint[0], { mask: 1, emissive: '#04202a', rim: .4 }));
       band.position.y = -1.62; this.torso.add(band);
-      const stripe = new THREE.Mesh(box(8.46, .16, 4.88, .06), neon('#c9fff6', 1.2, { mask: 1 }));
+      const stripe = new THREE.Mesh(box(8.46, .16, 4.88, .06), neon(tint[2], 1.2, { mask: 1 }));
       stripe.position.y = -1.45; this.torso.add(stripe);
-      const knot = new THREE.Mesh(box(1.3, 1.3, 1.5, .3), toon('#0d8ba6', { mask: 1, emissive: '#032a33' }));
+      const knot = new THREE.Mesh(box(1.3, 1.3, 1.5, .3), toon(tint[1], { mask: 1, emissive: '#031c24' }));
       knot.position.set(-3.7, -1.62, -2.3); this.torso.add(knot);
       this.knot = knot;
-      this.tails = [new Tail(11, 1.5, '#12a9c4', '#c9fff6'), new Tail(8.5, 1.15, '#0d8ba6', '#ff6fd0')];
+      this.tails = [new Tail(11, 1.5, tint[0], tint[2]), new Tail(8.5, 1.15, tint[1], '#ff6fd0')];
       this.tailGroup = new THREE.Group();
       for (const t of this.tails) this.tailGroup.add(t.cloth, t.stripe);
     }

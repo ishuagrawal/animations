@@ -23,6 +23,7 @@ float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32);
 void main() {
   vec2 px = 1.0 / uRes;
   vec4 c = texture(tColor, vUv);
+  c.rgb = (any(isnan(c.rgb)) || any(isinf(c.rgb))) ? vec3(0.0) : clamp(c.rgb, 0.0, 32.0);
   vec4 nd = texture(tND, vUv);
   float d = nd.a;
   // wobbling line weight, redrawn on twos
@@ -39,6 +40,7 @@ void main() {
   }
   float edge = max(smoothstep(.018, .05, dd), smoothstep(.35, .75, dn) * .8);
   edge *= step(d, 2500.0);
+  edge *= clamp(dot(nd.rgb, nd.rgb), 0.0, 1.0);
   float lum = dot(c.rgb, vec3(.3, .55, .15));
   edge *= 1.0 - smoothstep(.8, 1.4, lum);
   edge *= 1.0 - smoothstep(220.0, 520.0, d) * .8;
@@ -60,6 +62,44 @@ void main() {
     col = mix(col, col + uRimA * .55, (1.0 - step(.5, a2.a)) * (1.0 - ra) * uRimOn * step(.5, fract((gl_FragCoord.x - gl_FragCoord.y) / 6.0)));
   }
   o = vec4(col, d <= 0.0 ? 5000.0 : d);
+}`;
+
+// Oil-paint pass for the far world: four-quadrant Kuwahara with a wandering brush angle.
+const PAINT = /* glsl */`
+uniform sampler2D tSrc; uniform vec2 uRes; uniform float uAmt, uNear, uFar, uRad, uTime;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  vec4 src = texture(tSrc, vUv);
+  float w = smoothstep(uNear, uFar, src.a) * uAmt;
+  if (w < .01) { o = src; return; }
+  float ang = -.5 + (vnoise(vUv * vec2(18.0, 11.0)) - .5) * 2.2;
+  mat2 rot = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
+  vec2 px = 1.0 / uRes;
+  vec3 m[4]; vec3 s[4];
+  for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); s[k] = vec3(0.0); }
+  for (int j = 0; j <= 4; j++) for (int i = 0; i <= 4; i++) {
+    vec2 d = vec2(float(i), float(j) * .55) * uRad / 4.0;
+    for (int k = 0; k < 4; k++) {
+      vec2 q = d * vec2((k == 1 || k == 3) ? -1.0 : 1.0, k >= 2 ? -1.0 : 1.0);
+      vec3 c = texture(tSrc, vUv + rot * q * px).rgb;
+      m[k] += c; s[k] += c * c;
+    }
+  }
+  float best = 1e9; vec3 res = src.rgb;
+  for (int k = 0; k < 4; k++) {
+    m[k] /= 25.0;
+    vec3 v = abs(s[k] / 25.0 - m[k] * m[k]);
+    float sv = v.r + v.g + v.b;
+    if (sv < best) { best = sv; res = m[k]; }
+  }
+  // dry-brush ridges
+  float ridge = vnoise((rot * (vUv * uRes)) * vec2(.05, .45)) - .5;
+  res *= 1.0 + ridge * .16;
+  o = vec4(mix(src.rgb, res, w), src.a);
 }`;
 
 const BRIGHT = /* glsl */`
@@ -250,6 +290,7 @@ export const POST_DEFAULTS = {
   lift: [.012, .004, .035], half: .22, grain: .042, vig: .5, glitch: 0, speed: 0, speedC: [.5, .5], speedCol: '#ffffff',
   zoom: 0, paint: 0, impact: 0, impA: '#05030f', impB: '#ff1f5a', impC: '#ffffff', invert: 0, flash: 0, flashCol: '#ffffff',
   black: 0, shake: [0, 0], smear: 0, smearDir: [1, 0], overCA: 2.2, ink: .9, inkCol: '#07041a', rim: 1, rimW: 5,
+  oil: 0, oilNear: 40, oilFar: 140, oilRad: 7,
 };
 
 export class Press {
@@ -282,6 +323,8 @@ export class Press {
       uInk: F(.9), uRimW: F(5), uRimOn: F(1), uTime: G.uTime, uInkCol: C(), uRimA: G.uRimA, uRimB: G.uRimB,
       uOffA: V2(), uOffB: V2(),
     });
+    this.rtPaint = new THREE.WebGLRenderTarget(w, h, { type: half, depthBuffer: false });
+    this.paint = pass(PAINT, { tSrc: { value: this.rtInk.texture }, uRes: V2(w, h), uAmt: F(0), uNear: F(40), uFar: F(140), uRad: F(7), uTime: G.uTime });
     this.bright = pass(BRIGHT, { tSrc: { value: this.rtInk.texture }, uTh: F(.8) });
     this.down = pass(DOWN, { tSrc: { value: null }, uPx: V2() });
     this.up = pass(UP, { tSrc: { value: null }, tAdd: { value: null }, uPx: V2() });
@@ -324,6 +367,15 @@ export class Press {
     toScreen(G.uRimDirB.value, ik.uOffB.value);
     this.draw(this.ink, this.rtInk);
 
+    let scenePic = this.rtInk.texture;
+    if (p.oil > 0) {
+      const u2 = this.paint.uniforms;
+      u2.uAmt.value = p.oil; u2.uNear.value = p.oilNear; u2.uFar.value = p.oilFar; u2.uRad.value = p.oilRad;
+      this.draw(this.paint, this.rtPaint);
+      scenePic = this.rtPaint.texture;
+    }
+    this.bright.uniforms.tSrc.value = scenePic;
+    this.final.uniforms.tScene.value = scenePic;
     this.bright.uniforms.uTh.value = p.bloomTh;
     this.draw(this.bright, this.mips[0]);
     for (let i = 1; i < this.mips.length; i++) {

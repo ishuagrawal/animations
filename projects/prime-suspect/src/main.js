@@ -28,7 +28,7 @@ async function boot() {
   const free = scene => scene.traverse(o => {
     o.geometry?.dispose();
     for (const m of [].concat(o.material || [])) {
-      for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture) u.value.dispose();
+      if (!m.userData.keepTextures) for (const u of Object.values(m.uniforms || {})) if (u.value?.isTexture) u.value.dispose();
       m.dispose();
     }
     if (o.isInstancedMesh) o.dispose();
