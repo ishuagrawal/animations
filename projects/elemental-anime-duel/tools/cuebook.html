@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Solstice · Music &amp; movement</title>
+<style>
+:root {
+  --bg:#111215; --ink:#faf4e8; --dim:#a9a9ae; --muted:#87878d;
+  --rule:#343438; --gold:#f9b575; --aqua:#7bcdd8;
+  --numbers:"SF Mono","Menlo","Consolas",monospace;
+  --display:"Iowan Old Style","Baskerville","Georgia",serif;
+  --line:clamp(18px,3.8vw,82px);
+  --gap:clamp(28px,3.25vw,74px);
+}
+* {box-sizing:border-box}
+body {background:var(--bg); color:var(--ink); margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:15px; -webkit-font-smoothing:antialiased}
+button,input,a,select {font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+button,a,select {cursor:pointer}
+button,select {border:0;background:none;padding:0}
+button {text-align:inherit}
+button:disabled {opacity:.31;cursor:default}
+a {text-decoration:none}
+:focus-visible {outline:2px solid var(--gold); outline-offset:3px}
+h1,h2,h3,p {margin:0}
+[hidden] {display:none!important}
+svg.icon {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto}
+svg.bank {position:absolute;width:0;height:0}
+.page {max-width:1840px; margin:auto; padding:0 var(--line)}
+header, .inline,.inline-link,.transport,.chaphead,.scorehead,.railhead {display:flex; align-items:center}
+header {height:clamp(80px,7.3vw,112px); justify-content:space-between; gap:20px}
+.mark {display:flex; align-items:center;gap:15px}
+.mark>svg {width:45px; height:45px; color:var(--gold)}
+.brand {font:500 clamp(22px,2.18vw,34px)/1 var(--display);letter-spacing:.19em}
+.subtitle {font-size:14px; color:var(--dim);border-left:1px solid var(--rule); padding-left:20px;margin-left:2px;line-height:23px}
+.inline-link {gap:7px; font-weight:500; font-size:13px}
+nav {gap:30px}
+.inline-link .icon {width:17px;height:17px}
+nav a:first-child {color:var(--dim)}
+nav a:last-child {color:var(--gold)}
+main {display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26.6vw,436px);gap:var(--gap)}
+.cinema,.annotation {min-width:0}
+.movie {position:relative; isolation:isolate; background:black; display:flex; flex-flow:column; border-radius:5px;overflow:hidden}
+#scene {position:relative;aspect-ratio:2; line-height:0}
+video {width:100%; height:100%; object-fit:contain;display:block; background:black;cursor:pointer}
+#begin {position:absolute; top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center; width:clamp(62px,6vw,93px);aspect-ratio:1;border-radius:100%;background:#0b0c10a8;backdrop-filter:blur(10px);border:1px solid #fff5e699;color:white;transition:background .2s}
+#begin svg {width:38%;height:38%;margin-left:5%;fill:currentColor;stroke:currentColor;stroke-width:1.1}
+#notice {position:absolute; inset:0; display:grid; place-items:center; padding:30px; background:#07090eaa; color:#fffce9; font-size:15px; line-height:1.5; text-align:center}
+#notice span {max-width:32em}
+.transport {gap:10px; min-height:55px; background:#202125; padding:2px 10px; font-variant-numeric:tabular-nums}
+.square {display:inline-grid;place-items:center;width:35px;height:36px; border-radius:4px; flex-shrink:0}
+.square .icon {width:19px;height:19px}
+#play .icon {fill:var(--ink);width:21px;height:21px;stroke-width:1.1}
+.flex {flex:1}
+#position {min-width:70px; width:0; flex:1; margin:0 3px; appearance:none; background:transparent; height:26px; cursor:pointer; --at:0%}
+#position::-webkit-slider-runnable-track {height:3px;border-radius:4px;background:linear-gradient(to right,var(--gold) 0 var(--at),#57585f var(--at) 100%)}
+#position::-moz-range-track {height:3px;border-radius:4px;background:linear-gradient(to right,var(--gold) 0 var(--at),#57585f var(--at) 100%)}
+#position::-webkit-slider-thumb {appearance:none; width:11px;height:11px;border-radius:50%;margin-top:-4px;background:var(--ink)}
+#position::-moz-range-thumb {width:11px;height:11px;border:0;border-radius:50%;background:var(--ink)}
+.readout {font:12px/1 var(--numbers);letter-spacing:-.03em}
+.soft {color:var(--dim)}
+.inline-time {display:flex; align-items:center;gap:7px; white-space:nowrap}
+.control-group {display:flex; align-items:center}
+#speed,#track {appearance:none; height:30px; padding:0 6px; font-size:13px;font-weight:500;font-variant-numeric:tabular-nums; background:#202125}
+#track {color:var(--gold); width:66px;font-size:12px}
+#speed {width:43px; text-align:center}
+.movie:fullscreen {width:100%; height:100%;border-radius:0; justify-content:center}
+.movie:fullscreen #scene {flex:1; min-height:0}
+.movie:fullscreen video {position:absolute; inset:0}
+.movie:fullscreen .transport {position:absolute;bottom:0;width:100%;background:#09090bce; opacity:0; transition:opacity .2s}
+.movie:fullscreen:focus-within .transport,.movie:fullscreen.awake .transport {opacity:1}
+.eyebrow {text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:.155em;color:var(--dim)}
+.annotation {padding-top:0; display:flex;flex-flow:column}
+.chaphead,.railhead {justify-content:space-between}
+.chaphead {height:34px; margin-bottom:clamp(14px,1.7vw,28px)}
+.chaphead .eyebrow,.chapter-active {color:var(--gold)}
+.chaphead .control-group {gap:4px;margin-right:-5px}
+.chaphead .icon,.railhead .icon {width:22px;height:22px}
+#chapter {font:400 clamp(36px,3.48vw,61px)/1.06 var(--display); letter-spacing:-.025em; text-wrap:balance}
+.note {margin:clamp(19px,1.9vw,28px) 0 0}
+.note h2 {font-size:14px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.note h2:before,.legend:before {content:"";display:inline-block;background:var(--code);width:8px;height:8px;border-radius:50%}
+.gold {--code:var(--gold)}
+.aqua {--code:var(--aqua)}
+.note p {margin-top:8px;font-size:clamp(14px,1.09vw,17px);color:#c4c4ca;line-height:1.58; text-wrap:pretty}
+.cuelist {margin-top:auto; padding-top:clamp(22px,2.15vw,38px)}
+.cuelist h2 {margin-bottom:11px}
+#cues {border-block:1px solid var(--rule)}
+.choice {display:flex; align-items:center; width:100%; gap:16px; min-height:50px; padding:7px 0; font-size:14px;line-height:1.32}
+.choice + .choice {border-top:1px solid var(--rule)}
+.choice time {color:var(--gold);font:12px var(--numbers);flex:0 0 auto}
+.choice svg.icon {width:16px;height:16px;margin-left:auto; color:var(--muted)}
+.choice[aria-current=true] {color:var(--gold)}
+.graph {padding-top:25px; user-select:none}
+.scorehead {justify-content:space-between;gap:12px; margin-bottom:16px}
+.modes {display:flex;gap:18px;align-items:center;min-height:24px}
+.modes button {font-size:13px;font-weight:550;color:var(--dim);height:28px; border-bottom:1.5px solid transparent}
+.modes button[aria-pressed=true] {color:var(--ink);border-color:var(--gold)}
+.modes button:hover {color:var(--ink)}
+.meter {display:flex;align-items:center;gap:16px}
+.meter .readout {font-size:12px; color:var(--dim);letter-spacing:0}
+.meter b {letter-spacing:0; color:var(--ink);font-weight:400}
+.track {display:grid;grid-template-columns:94px minmax(0,1fr);align-items:start}
+.labels {display:grid; grid-template-rows:34px 34px 31px;align-items:center}
+.legend {display:flex;align-items:center;gap:9px;font-size:12px;color:#d6d4d1;white-space:nowrap}
+.legend:last-child:before {border-radius:0;width:7px;height:7px;background:#d5d2cd;transform:rotate(45deg);margin-left:1px}
+#chart {position:relative; cursor:crosshair; touch-action:none;height:123px}
+#graph {width:100%;height:99px;display:block}
+#head {position:absolute; pointer-events:none; top:-3px;height:101px; left:0; width:1px; background:#f8f1e2; box-shadow:0 0 4px #000}
+#head:before {content:"";position:absolute; top:-2px;left:50%;transform:translateX(-50%);border-top:5px solid #fff5e6;border-inline:4px solid transparent}
+#axis {position:relative; pointer-events:none; padding-top:7px; border-top:1px solid var(--rule)}
+#axis span {font:10px var(--numbers); color:#a1a1a7;position:absolute;transform:translateX(-50%)}
+#axis span:first-child {transform:none}
+#axis span:last-child {transform:translateX(-100%)}
+#hits {position:absolute; left:0; right:0; height:30px; top:69px}
+.hit {position:absolute; width:16px; height:100%;top:0; transform:translateX(-50%);display:grid;place-items:center}
+.hit:after {content:"";display:block;width:7px;height:7px;background:#bebdc1;transform:rotate(45deg)}
+.hit[data-big]:after {width:10px;height:10px;background:#fff3e0}
+.hit[aria-pressed=true]:after,.hit:hover:after,.hit:focus-visible:after {background:var(--gold);outline:1px solid var(--gold);outline-offset:2px}
+#hover {position:absolute; z-index:3; top:-22px; font:11px var(--numbers); display:block; white-space:nowrap; padding:6px 9px; background:var(--ink); color:var(--bg); border-radius:3px; pointer-events:none;box-shadow:0 4px 14px #0004}
+#hover[hidden] {display:none}
+.trace[data-mode="pitch"] .legend:not(:last-child):before {content:none}
+.trace[data-mode="pitch"] .legend:not(:last-child) {font:11px var(--numbers); color:var(--dim);letter-spacing:0}
+.under-score {display:flex;align-items:center;justify-content:space-between;gap:10px; margin-top:7px}
+#graphHint {color:#acacb2; font-size:12px; line-height:1.5}
+.jump {gap:6px}
+.jump button {height:30px;width:32px;display:inline-grid;place-items:center;border:1px solid var(--rule);border-radius:3px}
+.jump .icon {width:15px;height:15px;color:var(--ink)}
+.jump button:enabled:hover {border-color:var(--gold)}
+.rail {margin-top:clamp(24px,2.8vw,46px); padding-top:21px; border-top:1px solid var(--rule)}
+.railhead h2 {font:400 26px/1.2 var(--display)}
+.railhead .control-group {gap:5px}
+#strip {display:grid; grid-auto-columns:calc((100% - 90px)/5.35); grid-auto-flow:column; gap:18px; overflow-x:auto; overscroll-behavior-x:contain; padding:3px 0 12px; margin:14px 0 10px; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:#535359 transparent}
+.tile {display:block; min-width:0; scroll-snap-align:start; position:relative}
+.tile:focus-visible {outline-offset:2px}
+.thumb {aspect-ratio:2;width:100%;position:relative;display:block;border-radius:4px; overflow:hidden;background:#202125}
+.thumb img {width:100%;height:100%;object-fit:cover;display:block;opacity:.77;transition:opacity .2s}
+.thumb time {position:absolute; bottom:8px; right:8px; background:#080912bc;padding:4px 5px; font:11px/1 var(--numbers); border-radius:2px;color:white}
+.caption {display:flex;gap:10px;align-items:baseline;font-weight:500;font-size:14px;margin-top:12px;line-height:1.3}
+.caption b {font:12px var(--numbers);color:var(--dim)}
+.tile[aria-current=true] .thumb:after {content:"";position:absolute; inset:0; border-radius:4px; box-shadow:inset 0 0 0 2px var(--gold)}
+.tile[aria-current=true] .caption,.tile[aria-current=true] .caption b {color:var(--gold)}
+.tile[aria-current=true] img {opacity:1}
+footer {display:flex; justify-content:space-between; align-items:center; gap:18px; padding:28px 0 40px; flex-wrap:wrap; color:var(--dim); font-size:12px}
+footer a {color:var(--dim); text-decoration:underline; text-underline-offset:3px}
+@media (hover:hover){
+ a:hover,nav a:first-child:hover,nav a:last-child:hover,.choice:hover,.choice:hover svg.icon {color:#fff}
+ .square:enabled:hover {background:#ffffff0d;color:var(--gold)}
+ .tile:hover img {opacity:1}
+ #begin:hover {background:#080a0dd9}
+}
+@media (max-width:1120px) {
+ .transport {gap:6px;min-height:49px;padding-inline:6px}
+ .square {width:30px}
+ #strip {grid-auto-columns:calc((100% - 66px)/4.2)}
+ .choice {min-height:45px;gap:12px;font-size:13px}
+ .note p {line-height:1.5}
+ .graph {padding-top:21px}
+}
+@media (max-width:945px) {
+ .page {max-width:820px}
+ main {grid-template-columns:1fr;gap:28px}
+ .annotation {border-top:1px solid var(--rule); padding-top:18px}
+ .chaphead {margin-bottom:6px}
+ #chapter {font-size:38px}
+ .note p {font-size:15px}
+ .cuelist {padding-top:24px}
+ #strip {grid-auto-columns:calc((100% - 48px)/3.2)}
+ .subtitle {display:none}
+ .transport {gap:10px}
+}
+@media (max-width:610px) {
+ header {height:72px}
+ nav {gap:16px}
+ nav a:first-child {display:none}
+ .mark {gap:9px}
+ .mark>svg {width:35px;height:35px}
+ .brand {font-size:20px;letter-spacing:.15em}
+ #scene {overflow:hidden}
+ .transport {padding:3px 6px;gap:2px;flex-wrap:wrap}
+ .transport .inline-time {margin-right:auto;margin-left:5px}
+ #position {order:-1; width:100%;flex-basis:100%;margin:0 8px; height:18px}
+ .square {width:32px; height:34px}
+ #track {width:55px;font-size:11px}
+ #speed {width:35px;font-size:12px}
+ #chart {height:116px}
+ .meter {gap:9px}
+ .meter .readout {font-size:11px}
+ .track {grid-template-columns:76px minmax(0,1fr)}
+ .legend {font-size:11px;gap:7px}
+ .eyebrow {font-size:10px}
+ #chapter {font-size:34px}
+ #strip {grid-auto-columns:calc((100% - 26px)/2.15);gap:13px}
+ .caption {font-size:13px;gap:5px}
+ .railhead h2 {font-size:23px}
+ #graphHint {font-size:11px}
+ .graph {padding-top:24px}
+ .scorehead {margin-bottom:12px;gap:8px; flex-wrap:wrap}
+ .modes {gap:12px}
+ .modes button {font-size:12px}
+ .movie {margin-inline:calc(-1 * var(--line));border-radius:0}
+ .movie:fullscreen {margin:0}
+ .annotation {padding-top:11px}
+ .readout {font-size:11px}
+ footer {gap:12px;padding-top:20px;line-height:1.5}
+}
+@media (max-width:379px) {
+ .brand {font-size:17px}
+ .modes {gap:9px}
+ .meter .readout {font-size:10px; letter-spacing:-.03em}
+ .inline-link {white-space:nowrap;font-size:12px;gap:3px}
+ .mark {gap:6px}
+ header {gap:8px;height:64px}
+ #position {height:15px}
+ .square {width:28px}
+ .transport .square .icon {width:17px}
+ #speed {width:30px;padding:0}
+ #track {width:44px;padding:1px}
+ .inline-time {gap:4px}
+ .transport {gap:1px}
+}
+@media (prefers-reduced-motion:reduce) {* {transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="bank" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3.5Q5 2 6.5 2.8L21 11Q22.3 12 21 13L6.5 21.2Q5 22 5 20.5Z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM15 4h4v16h-4z"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></symbol>
+ <symbol id="i-forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 19 19 5m-13 0h13v13"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 16v4h16v-4"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9ZM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+ <symbol id="i-silent" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9ZM16 9l6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="page">
+ <header>
+  <div class="mark">
+   <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="currentColor">
+    <circle cx="24" cy="24" r="20.8" stroke-width="1.3"/>
+    <path d="M9 25A15 15 0 0 1 39 25Q34 21 24 25T9 25Z" fill="currentColor" stroke="none"/>
+    <g stroke-width="1.65" stroke-linecap="round">
+      <path d="M2 28q8 5 22 0t22 0M7 33q6 4 17 0t17 0M14 39q5 1 10-1t10-1"/>
+    </g>
+   </svg>
+   <span class="brand">SOLSTICE</span>
+   <span class="subtitle">Music &amp; movement</span>
+  </div>
+  <nav class="inline" aria-label="Files">
+   <a id="csv" download class="inline-link">Cue sheet CSV <svg class="icon"><use href="#i-save"/></svg></a>
+   <a id="master" class="inline-link">Open 4K film <svg class="icon"><use href="#i-open"/></svg></a>
+  </nav>
+ </header>
+ <main>
+  <div class="cinema">
+   <div id="movie" class="movie">
+    <div id="scene">
+     <video id="film" preload="metadata" playsinline aria-label="Solstice, an instrumental film with no spoken dialogue"></video>
+     <button id="begin" aria-label="Play Solstice"><svg class="icon"><use href="#i-play"/></svg></button>
+     <div id="notice" role="status" hidden><span></span></div>
+    </div>
+    <div class="transport">
+     <button id="play" class="square" aria-label="Play" title="Play or pause (Space)"><svg class="icon"><use href="#i-play"/></svg></button>
+     <span class="inline-time"><span class="readout" id="clock">0:00</span><span class="soft readout">/</span><span class="soft readout" id="end">3:10</span></span>
+     <input id="position" type="range" aria-label="Film position" min="0" max="4571" value="0" step="1">
+     <div class="control-group">
+      <button id="back" class="square" aria-label="Previous frame" title="Previous frame (Left arrow)"><svg class="icon"><use href="#i-prev"/></svg></button>
+      <button id="forth" class="square" aria-label="Next frame" title="Next frame (Right arrow)"><svg class="icon"><use href="#i-next"/></svg></button>
+     </div>
+     <select id="speed" title="Playback speed" aria-label="Playback speed">
+      <option value=".25">¼×</option><option value=".5">½×</option><option value=".75">¾×</option><option value="1" selected>1×</option>
+     </select>
+     <select id="track" title="Soundtrack" aria-label="Soundtrack" hidden><option value="0">Full mix</option><option value="1">Effects</option></select>
+     <button id="sound" class="square" aria-label="Mute" title="Sound (M)"><svg class="icon"><use href="#i-sound"/></svg></button>
+     <button id="expand" class="square" title="Full screen (F)" aria-label="Full screen"><svg class="icon"><use href="#i-expand"/></svg></button>
+    </div>
+   </div>
+   <section class="graph" aria-label="Chapter score">
+    <div class="scorehead">
+     <div class="modes" role="group" aria-label="Chapter score display">
+      <button data-view="sound" aria-pressed="true">Sound</button>
+      <button data-view="motion" aria-pressed="false">Motion</button>
+      <button data-view="pitch" aria-pressed="false">Pitches</button>
+     </div>
+     <div class="meter">
+      <span class="readout">Frame <b id="frame">0</b></span>
+      <span class="readout">Count <b id="beat">–</b></span>
+     </div>
+    </div>
+    <div class="track trace" id="traces" data-mode="sound">
+     <div class="labels">
+      <span class="legend gold" id="row1">Orchestra</span>
+      <span class="legend aqua" id="row2">Effects</span>
+      <span class="legend">Contacts</span>
+     </div>
+     <div id="chart" aria-describedby="graphHint">
+      <canvas id="graph" aria-label="Orchestra and effects levels over the current chapter"></canvas>
+      <div id="hits"></div><div id="head"></div><div id="hover" hidden></div><div id="axis"></div>
+     </div>
+    </div>
+    <div class="under-score">
+     <p id="graphHint">Select a diamond to pause at a contact. Use the arrow keys to step one frame.</p>
+     <div class="jump inline">
+      <button id="hit-back" title="Previous contact" aria-label="Previous contact"><svg class="icon"><use href="#i-left"/></svg></button>
+      <button id="hit-next" title="Next contact" aria-label="Next contact"><svg class="icon"><use href="#i-right"/></svg></button>
+     </div>
+    </div>
+   </section>
+  </div>
+  <aside class="annotation" aria-labelledby="chapter">
+   <div class="chaphead">
+    <span class="eyebrow" id="which"></span>
+    <div class="control-group">
+     <button id="prev" class="square" aria-label="Previous chapter" title="Previous chapter"><svg class="icon"><use href="#i-left"/></svg></button>
+     <button id="next" class="square" aria-label="Next chapter" title="Next chapter"><svg class="icon"><use href="#i-right"/></svg></button>
+    </div>
+   </div>
+   <h1 id="chapter"></h1>
+   <div class="note gold"><h2>Listen for</h2><p id="heard"></p></div>
+   <div class="note aqua"><h2>Watch for</h2><p id="movement"></p></div>
+   <section class="cuelist">
+    <h2 class="eyebrow">Key moments</h2>
+    <div id="cues"></div>
+   </section>
+  </aside>
+ </main>
+ <section class="rail" aria-labelledby="navigation">
+  <div class="railhead">
+   <h2 id="navigation">Chapters</h2>
+   <div class="control-group">
+    <button id="railprev" class="square" aria-label="Earlier chapters"><svg class="icon"><use href="#i-back"/></svg></button>
+    <button id="railnext" class="square" aria-label="Later chapters"><svg class="icon"><use href="#i-forward"/></svg></button>
+   </div>
+  </div>
+  <div id="strip"></div>
+ </section>
+ <footer>
+  <span>Gioachino Rossini &nbsp;·&nbsp; <a href="https://www.youtube.com/watch?v=c7O91GDWGPU" target="_blank" rel="noreferrer">William Tell Overture, Finale</a></span>
+  <a id="contacts" download>141 contacts &nbsp;·&nbsp; CSV</a>
+  <a id="study" hidden>Open 48 fps motion study</a>
+  <span>24 frames per second &nbsp;·&nbsp; 3 min 10.5 s</span>
+ </footer>
+</div>
+<noscript>This cue sheet needs JavaScript. You can also open Solstice.mp4 directly.</noscript>
+<script id="timing" type="application/json">/*FILM*/</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const D = JSON.parse($('timing').textContent);
+const {chapters:C, times, length:N, fps:F} = D;
+const impactFrames=C.flatMap(c=>c.hits.map(h=>h[0]));
+const player = $('film'), strip = $('strip'), chart = $('chart'), bar = $('position'), movie = $('movie');
+const short = matchMedia('(prefers-reduced-motion: reduce)');
+const motion = () => short.matches ? 'auto' : 'smooth';
+const clamp = (x,a,b) => Math.min(b,Math.max(x,a));
+const pad = n => ('0'+n).slice(-2);
+function stamp(f, detailed=false) {
+  const s = Math.floor(100*f/F+.001);
+  return Math.floor(s/6000)+':'+pad(Math.floor(s/100)%60)+(detailed?'.'+pad(s%100):'');
+}
+function countAt(t) {
+  let a=0, b=times.length-1;
+  while(b-a>1) {
+    const mid = (a+b)>>1;
+    if(t>=times[mid]) a=mid; else b=mid;
+  }
+  const k = -.5+.25*(a+(t-times[a])/(times[b]-times[a]));
+  return k<0 ? '–' : k.toFixed(2);
+}
+function symbol(id,name) {
+  $(id).querySelector('use').setAttribute('href','#i-'+name);
+}
+const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg>';
+let chapter=-1, frame=-1, started=false, dragging=false, replay=false, mode='sound';
+let visibleHit=-1, tick=0, hideTimer;
+function chooseChapter(i) {
+  const dest = clamp(i,0,C.length-1);
+  seek(C[dest].first);
+  reveal();
+}
+function reveal(){
+  if(!document.fullscreenElement && movie.getBoundingClientRect().top<-8)
+    movie.scrollIntoView({block:'start',behavior:motion()});
+}
+function railButtons(){
+  $('railprev').disabled = strip.scrollLeft<2;
+  $('railnext').disabled = strip.scrollWidth-strip.scrollLeft-strip.clientWidth<2;
+}
+function scrollRail(d) {
+  strip.scrollBy({left:d*strip.clientWidth*.8,behavior:motion()});
+}
+for(const [i,c] of C.entries()) {
+  const tile=document.createElement('button');
+  tile.className='tile';
+  tile.innerHTML='<span class="thumb"><img alt="" src="'+c.image+'"><time>'+stamp(c.first)+
+    '</time></span><span class="caption"><b>'+pad(i+1)+'</b>'+c.name+'</span>';
+  tile.onclick=()=>chooseChapter(i);
+  strip.appendChild(tile);
+}
+strip.addEventListener('scroll',railButtons,{passive:true});
+$('railprev').onclick=()=>scrollRail(-1);
+$('railnext').onclick=()=>scrollRail(1);
+$('prev').onclick=()=>chooseChapter(chapter-1);
+$('next').onclick=()=>chooseChapter(chapter+1);
+
+const views={
+  sound:['Orchestra','Effects','Select a diamond to pause at a contact. Use the arrow keys to step one frame.'],
+  motion:['Sun','Tide','Each line follows the fastest hand or foot relative to the chest. Tall peaks show fast movement.'],
+  pitch:['High · C6','Low · C3','Pitch estimates from the recording. Some tones overlap, and harmonics can appear as extra notes.']
+};
+const modes=[...document.querySelectorAll('[data-view]')];
+for(const b of modes)b.onclick=()=>{
+  mode=b.dataset.view;
+  for(const item of modes)item.setAttribute('aria-pressed',String(item===b));
+  $('traces').dataset.mode=mode;
+  const [a,c,explanation]=views[mode];
+  $('row1').textContent=a;
+  $('row2').textContent=c;
+  $('graphHint').textContent=explanation;
+  $('graph').setAttribute('aria-label',mode==='sound'?'Orchestra and effects levels':explanation);
+  hideTip();
+  waves();
+};
+function pitchName(midi){
+  return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][midi%12]+(Math.floor(midi/12)-1);
+}
+function infoAt(k){
+  if(mode==='motion')return 'Sun '+D.motion[0][k].toFixed(1)+' · Tide '+D.motion[1][k].toFixed(1)+' m/s';
+  if(mode==='pitch'){
+    const notes=D.tones.filter(([a,b])=>a<=k/F&&b>k/F).sort((a,b)=>b[3]-a[3]);
+    return notes.length?'Est. '+notes.slice(0,4).map(t=>pitchName(t[2])).join('  '):'No clear pitch';
+  }
+  return 'Count '+countAt(k/F);
+}
+
+function waves(){
+  if(chapter<0)return;
+  const c=C[chapter], graph=$('graph'), w=graph.clientWidth, ratio=Math.min(devicePixelRatio||1,3);
+  const h=graph.clientHeight;
+  graph.width=Math.round(w*ratio);
+  graph.height=Math.round(h*ratio);
+  const ctx=graph.getContext('2d');
+  ctx.scale(ratio,ratio);
+  const sec0=c.first/F, sec1=c.after/F, span=sec1-sec0;
+  function x(t){ return w*(t-sec0)/span; }
+  ctx.fillStyle='#343438';
+  for(const y of mode==='motion'?[30,64]:[16,50]) ctx.fillRect(0,y,w,1);
+  for(let i=2;i<times.length;i+=4){
+    const p=x(times[i]);
+    if(p>=0&&p<w){
+      ctx.fillStyle=(i-2)%16===0?'#414045':'#28292d';
+      ctx.fillRect(Math.round(p),0,1,95);
+    }
+  }
+  if(mode==='pitch'){
+    function height(m){return 2+(94-m)*.98}
+    ctx.fillStyle='#313139';
+    for(let p=36;p<94;p+=12)ctx.fillRect(0,height(p),w,1);
+    for(const [a,b,m,s] of D.tones) {
+      if(b<sec0||a>=sec1)continue;
+      ctx.globalAlpha=.35+.65*s;
+      ctx.fillStyle=m>=60?'#fab577':'#82cdd7';
+      ctx.fillRect(x(a),height(m),Math.max(1,x(b)-x(a)),1.9);
+    }
+    ctx.globalAlpha=1;
+  } else if(mode==='motion'){
+    for(const [i,base,color] of [[0,30,'#fab577'],[1,64,'#82cdd7']]){
+      ctx.beginPath();
+      for(let f=c.first;f<=c.after;f++){
+        const y=base-28*Math.pow(D.motion[i][Math.min(f,N-1)]/24,.65);
+        if(f===c.first)ctx.moveTo(0,y);else ctx.lineTo(x(f/F),y);
+      }
+      ctx.strokeStyle=color;
+      ctx.lineWidth=1.45;
+      ctx.stroke();
+      ctx.lineTo(w,base);
+      ctx.lineTo(0,base);
+      ctx.closePath();
+      ctx.fillStyle=color+'49';ctx.fill();
+    }
+  } else for(const [points,mid,color] of [[D.music,16.5,'#fab577'],[D.effects,50.5,'#82cdd7']]){
+    ctx.fillStyle=color;
+    const steps=Math.min(Math.floor(w/2.2),Math.ceil(span*40));
+    for(let i=0;i<steps;i++) {
+      const a=Math.floor(40*(sec0+i*span/steps));
+      const b=Math.ceil(40*(sec0+(i+1)*span/steps));
+      let value=0;
+      for(let j=a;j<Math.min(b,points.length);j++)value=Math.max(value,points[j]);
+      const height=Math.pow(value/255,1.45)*31;
+      ctx.fillRect(w*i/steps,mid-height/2,Math.max(1,w/steps-.8),height);
+    }
+  }
+  const axis=$('axis');
+  axis.replaceChildren();
+  const divisions=w<420?3:5;
+  for(let i=0;i<=divisions;i++){
+    const label=document.createElement('span');
+    label.style.left=(100*i/divisions)+'%';
+    label.textContent=stamp(c.first+(c.after-c.first)*i/divisions,true);
+    axis.appendChild(label);
+  }
+}
+function hideTip(){$('hover').hidden=true}
+function showTip(t,x){
+  const e=$('hover');
+  e.textContent=t; e.hidden=false;
+  e.style.left=clamp(x-e.offsetWidth/2,0,chart.clientWidth-e.offsetWidth)+'px';
+}
+function loadChapter(i) {
+  const c=C[i];
+  chapter=i;
+  hideTip();
+  $('which').textContent='Chapter '+pad(i+1)+' / '+C.length;
+  $('chapter').textContent=c.name;
+  $('heard').textContent=c.heard;
+  $('movement').textContent=c.motion;
+  $('prev').disabled=i===0; $('next').disabled=i===C.length-1;
+  const tiles=[...strip.children];
+  tiles.forEach((tile,j)=>tile.setAttribute('aria-current',String(j===i)));
+  const tile=tiles[i], rect=tile.getBoundingClientRect(), rail=strip.getBoundingClientRect();
+  if(rect.left<rail.left-1||rect.right>rail.right+1)
+    strip.scrollBy({left:rect.left-rail.left,behavior:motion()});
+  const choices=$('cues');
+  choices.replaceChildren();
+  for(const [p,b,name] of c.cues){
+    const el=document.createElement('button');
+    el.className='choice';
+    el.innerHTML='<time>'+stamp(p,true)+'</time><span>'+name+'</span>'+arrow;
+    el.title='Count '+b+' · Frame '+p;
+    el.onclick=()=>{seek(p);reveal()};
+    choices.appendChild(el);
+  }
+  $('hits').replaceChildren();
+  for (const [p,b,kind] of c.hits){
+    const btn=document.createElement('button');
+    const pos=(p-c.first)/(c.after-c.first);
+    btn.className='hit';
+    btn.style.left=pos*100+'%';
+    const tip=stamp(p,true)+' · Count '+b+' · F'+p;
+    btn.setAttribute('aria-label','Contact at '+tip);
+    btn.setAttribute('aria-pressed','false');
+    if(c.cues.some(([f])=>f===p)) btn.dataset.big='true';
+    btn.onmouseenter=btn.onfocus=()=>showTip(tip,chart.clientWidth*pos);
+    btn.onmouseleave=btn.onblur=hideTip;
+    btn.onclick=()=>{player.pause();seek(p);showTip(tip,chart.clientWidth*pos);reveal()};
+    $('hits').appendChild(btn);
+  }
+  visibleHit=-1;
+  waves();
+}
+function update(p){
+  p=clamp(Math.floor(p+.0001),0,N-1);
+  if(p===frame)return;
+  frame=p;
+  if(chapter<0||C[chapter].first>frame||C[chapter].after<=frame)
+    loadChapter(C.findIndex(c=>c.after>frame));
+  const c=C[chapter];
+  $('clock').textContent=stamp(p);
+  $('frame').textContent=String(p);
+  $('beat').textContent=countAt(p/F);
+  $('hit-back').disabled=p<=impactFrames[0];
+  $('hit-next').disabled=p>=impactFrames[impactFrames.length-1];
+  bar.value=String(p);
+  bar.setAttribute('aria-valuetext',stamp(p,true));
+  bar.style.setProperty('--at',(100*p/(N-1))+'%');
+  $('head').style.left=(100*(p-c.first)/(c.after-c.first))+'%';
+  const hi=c.hits.findIndex(([k])=>p===k);
+  if(hi!==visibleHit){
+    if(visibleHit>=0)$('hits').children[visibleHit].setAttribute('aria-pressed','false');
+    if(hi>=0)$('hits').children[hi].setAttribute('aria-pressed','true');
+    visibleHit=hi;
+  }
+  c.cues.forEach(([f],j)=>{
+    const active=Math.abs(f-frame)<=1;
+    const e=$('cues').children[j];
+    if(e.getAttribute('aria-current')!==String(active))e.setAttribute('aria-current',String(active));
+  });
+}
+function seek(p){
+  p=clamp(Math.round(p),0,N-1);
+  if(!started){started=true;$('begin').hidden=true;player.removeAttribute('poster')}
+  if(player.readyState>0)player.currentTime=(p+.05)/F;
+  else player.addEventListener('loadedmetadata',()=>{player.currentTime=(p+.05)/F},{once:true});
+  update(p);
+}
+function videoTime(){
+  if(!player.seeking&&!dragging)update(player.currentTime*F);
+  if(!player.paused)tick=requestAnimationFrame(videoTime);
+}
+function playbackState(){
+  const paused=player.paused;
+  symbol('play',paused?'play':'pause');
+  $('play').setAttribute('aria-label',paused?'Play':'Pause');
+  cancelAnimationFrame(tick);
+  if(!paused){started=true;$('begin').hidden=true;hideTip();videoTime()}
+}
+async function start(){
+  if(frame===N-1||player.ended)seek(0);
+  try {await player.play()} catch(e){
+    if(e.name!=='AbortError')failure();
+  }
+}
+function toggle(){if(player.paused)start();else player.pause()}
+function step(d){player.pause();seek(frame+d)}
+function contact(d){
+  let target=-1;
+  for(let i=0;i<impactFrames.length;i++){
+    const f=impactFrames[i];
+    if(d<0&&f<frame)target=f;
+    if(d>0&&f>frame){target=f;break}
+  }
+  if(target>=0){player.pause();seek(target);hideTip();reveal()}
+}
+function failure(){
+  $('notice').hidden=false;
+  $('notice').querySelector('span').textContent='Keep Cuebook.html and Solstice-HD.mp4 together in the film folder. Open this page in Safari or Chrome, or open the 4K film directly.';
+}
+function setupAudio(){
+  const tracks=player.audioTracks;
+  const menu=$('track');
+  if(!tracks||tracks.length!==2)return;
+  menu.hidden=false;
+  const sync=()=>{menu.value=tracks[1].enabled?'1':'0'};
+  sync();
+  menu.onchange=()=>{
+    const wanted=Number(menu.value);
+    tracks[wanted].enabled=true;
+    tracks[1-wanted].enabled=false;
+    sync();
+  };
+  tracks.onchange=sync;
+}
+function speaker(){
+  symbol('sound',player.muted?'silent':'sound');
+  $('sound').setAttribute('aria-label',player.muted?'Unmute':'Mute');
+}
+async function fullscreen(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(movie.requestFullscreen)await movie.requestFullscreen();
+    else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();
+  } catch(e){if(player.webkitEnterFullscreen)player.webkitEnterFullscreen()}
+}
+function wake(){
+  movie.classList.add('awake');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>{if(!player.paused)movie.classList.remove('awake')},2400);
+}
+movie.addEventListener('pointermove',wake);
+movie.addEventListener('pointerdown',wake);
+document.addEventListener('fullscreenchange',()=>{
+  $('expand').setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');
+  $('expand').blur(); wake();
+});
+player.addEventListener('volumechange',speaker);
+player.addEventListener('loadedmetadata',setupAudio);
+player.addEventListener('loadeddata',setupAudio);
+player.addEventListener('canplay',setupAudio);
+player.audioTracks?.addEventListener('addtrack',setupAudio);
+player.addEventListener('play',playbackState);
+player.addEventListener('pause',()=>{playbackState();if(!player.seeking&&!dragging)update(player.currentTime*F);wake()});
+player.addEventListener('timeupdate',()=>{
+  if(!player.paused&&!player.seeking&&!dragging&&Math.abs(frame-player.currentTime*F)>2)
+    update(player.currentTime*F);
+});
+player.addEventListener('seeked',()=>{if(!dragging&&!player.seeking)update(player.currentTime*F)});
+player.addEventListener('ended',()=>{update(N-1);playbackState()});
+player.addEventListener('error',failure);
+bar.max=String(N-1);
+bar.oninput=()=>seek(Number(bar.value));
+$('speed').onchange=e=>{player.playbackRate=Number(e.target.value)};
+$('sound').onclick=()=>{player.muted=!player.muted};
+$('expand').onclick=fullscreen;
+$('begin').onclick=player.onclick=$('play').onclick=toggle;
+$('back').onclick=()=>step(-1);
+$('forth').onclick=()=>step(1);
+$('hit-back').onclick=()=>contact(-1);
+$('hit-next').onclick=()=>contact(1);
+function atPoint(e){
+  const r=chart.getBoundingClientRect(), x=clamp(e.clientX-r.left,0,r.width), c=C[chapter];
+  const k=Math.min(c.after-1,c.first+Math.floor((c.after-c.first)*x/r.width));
+  showTip(stamp(k,true)+' · '+infoAt(k),x);
+  if(dragging)seek(k);
+}
+chart.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.hit')||e.button!==0)return;
+  dragging=true;replay=!player.paused;player.pause();
+  chart.setPointerCapture(e.pointerId);
+  atPoint(e);
+});
+chart.addEventListener('pointermove',e=>{
+  if(!e.target.closest('.hit'))atPoint(e);
+});
+chart.addEventListener('lostpointercapture',()=>{dragging=false;hideTip();if(replay)start()});
+chart.addEventListener('pointerleave',()=>{if(!dragging)hideTip()});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select'))return;
+  if(e.code==='Space'&&e.target.matches('button,a'))return;
+  if(e.code==='Space')toggle();
+  else if(e.code==='ArrowRight')e.shiftKey?chooseChapter(chapter+1):step(1);
+  else if(e.code==='ArrowLeft')e.shiftKey?chooseChapter(chapter-1):step(-1);
+  else if(e.code==='KeyM')player.muted=!player.muted;
+  else if(e.code==='KeyF')fullscreen();
+  else return;
+  e.preventDefault();
+});
+$('csv').href=$('contacts').href=D.csv;
+$('master').href=D.film;
+if(D.study){$('study').hidden=false;$('study').href=D.study}
+$('end').textContent=stamp(N-1);
+new ResizeObserver(()=>{waves();railButtons()}).observe(chart);
+update(0);
+railButtons();
+player.poster=D.poster;
+player.src=D.src;
+</script>
+</body>
+</html>

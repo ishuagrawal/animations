@@ -1,0 +1,18 @@
+# Build products and renders (rebuild with the commands in README.md)
+build/
+film/
+*.mp4
+*.wav
+
+# Third-party recording: supply your own (see README "Supply the recording")
+music/Orchestra.flac
+*.flac
+*.webm
+*.m4a
+
+# Local delivery manifest for the original renders
+Solstice.sha256
+
+.DS_Store
+__pycache__/
+*.pyc

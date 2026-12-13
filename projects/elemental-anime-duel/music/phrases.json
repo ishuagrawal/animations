@@ -1,0 +1,86 @@
+[
+  {
+    "cover": 9.34,
+    "heard": "One brass note hangs in the air. Each answer adds a few more notes until the whole orchestra holds a bright chord.",
+    "motion": "The first two answers are glances. Sun opens one hand, Tide lifts a drop from the lake, and they trade casts. The spray hangs in the air as long as the chord.",
+    "cues": [[8.5, "Fire in the palm"], [12.8, "Water leaves the lake"], [28.5, "The two arcs meet"]]
+  },
+  {
+    "cover": 48.5,
+    "heard": "At first the gallop is barely audible. One loud chord interrupts it, and the woodwinds answer in short, light phrases.",
+    "motion": "The quiet rhythm is in their feet. The loud chord brings them together. Look at the rock forming around Sun’s hand and the cracks that open when Tide pushes back.",
+    "cues": [[33.5, "Running on water"], [45, "First contact"], [51.5, "The shell cracks"]]
+  },
+  {
+    "cover": 92.77,
+    "heard": "The gallop returns at full force. Listen for groups of three accents, then the sudden change to a much thinner, higher sound.",
+    "motion": "Follow the changes of direction. Two contacts turn the pair around. A third sends them apart, leaving the camera room to take in the whole courtyard.",
+    "cues": [[68, "First reversal"], [84, "Heel, wrist, flash"], [94, "Steam clears the court"]]
+  },
+  {
+    "cover": 129.89,
+    "heard": "The soft running figure comes back. This time a high flourish leads into a much bigger orchestral answer.",
+    "motion": "The fighters rise off the lake. Their sleeves and trails carry on past each sharp turn. As the pitch climbs, four rapid strikes drive into Tide’s shield.",
+    "cues": [[125, "Ignition"], [139.5, "Meeting in midair"], [149.5, "Four quick accents"]]
+  },
+  {
+    "cover": 182.92,
+    "heard": "A high flourish cuts through the brass. The sound thins to a flickering string line with long, soft notes above it.",
+    "motion": "The edge comes off each impact as they slip under the surface. The swimmers follow the long notes. The koi change direction on the short ones.",
+    "cues": [[163, "Boiling water"], [167.5, "Below the surface"], [193, "The koi turn"]]
+  },
+  {
+    "cover": 207.14,
+    "heard": "A low pulse keeps going under a smooth wind melody. The phrase repeats and finally sweeps straight up.",
+    "motion": "Count seven hand changes on the way down. They come back in a different order on the way up. Even when the wind line connects two notes, the hands keep marking half counts.",
+    "cues": [[202, "Seven descending contacts"], [217, "The pattern reverses"], [233, "Spiral to the surface"]]
+  },
+  {
+    "cover": 259.07,
+    "heard": "The rising figure breaks into a bright chord. The quieter gallop is still there between the big statements.",
+    "motion": "They break the surface together. Sun runs across floating stones. Tide answers upside down on steps of ice. Listen for the first crack in the mirror, then watch its shards turn into doubles.",
+    "cues": [[235, "Breaking through"], [250, "A two-part reply"], [262, "The mirror breaks"]]
+  },
+  {
+    "cover": 294.99,
+    "heard": "Low accents alternate with quick repeats high in the strings. The bass suddenly drops out and the upper voices keep moving.",
+    "motion": "The drumhead dips under each landing, then throws the fighters back up. Sun breaks three pillars of ice in time with the orchestra. As the bass falls away, a bell rings and the two traces of light spiral together. Look for the smiles that follow.",
+    "cues": [[277, "The drum answers"], [293, "Through the ice"], [304.5, "The bell rings"]]
+  },
+  {
+    "cover": 314.83,
+    "heard": "The quiet gallop starts again. A sharp interruption brings back the full orchestra and the accents draw closer together.",
+    "motion": "Listen for running feet and an intake of breath. Sun and Tide lock forearms. The drum gives way under their hands and launches them into the sky. Six contacts land on half counts in midair.",
+    "cues": [[317, "Steam at the rim"], [330.5, "Weight returns to the skin"], [338.5, "Half-count exchange"]]
+  },
+  {
+    "cover": 349.36,
+    "heard": "A broad brass melody opens up over the gallop. A high, fast reply gives way to a series of separated chords.",
+    "motion": "The firebird stretches its wings across the long notes. Tide catches the leading edge, runs over the feathers and takes one away. Her steps pick out the quick answering phrase.",
+    "cues": [[347.64, "Wings open"], [369, "A turn around joined hands"], [387, "The frozen feather"]]
+  },
+  {
+    "cover": 394.5,
+    "heard": "The broad melody comes back. The sustained sound gives way to small, separate pulses that build into emphatic chords.",
+    "motion": "Tide sends the frozen feather into the clouds to call the storm ray. The ray catches a new burst of fire and returns it as lightning. Sun grabs a fin to swing back into the fight.",
+    "cues": [[391, "The call"], [405.5, "Lightning answers fire"], [415, "A turn on the fin"]]
+  },
+  {
+    "cover": 445.73,
+    "heard": "A sudden stop leaves room for a few clipped exchanges between winds and strings. Even those fall away just before the last crescendo.",
+    "motion": "Watch their fingers and wrists as the pearl crosses between them. During the pause, listen for the stone giving way beneath their feet.",
+    "cues": [[435, "The hands catch"], [445, "A pearl between them"], [452, "Listen for the stone"]]
+  },
+  {
+    "cover": 458.53,
+    "heard": "A low swell gathers under a rush of repeated notes. The brass returns in great separate strokes, with space between them.",
+    "motion": "The fighters release their grip and pull apart. Both guardians pour their power back into the hands that called them. Each counter has time to finish its arc. Tide takes the last stroke.",
+    "cues": [[459, "Release"], [471, "Power returns to the hands"], [483, "Tide wins the exchange"]]
+  },
+  {
+    "cover": 494.988,
+    "heard": "A light running phrase slips between the heavy notes. A last group of accents gives way to a single long chord and the sound of the room.",
+    "motion": "The ring splits. Tide reaches for Sun. Their old wrist lock becomes a rescue. They turn both currents upward together, leaving one small flame inside a drop of water.",
+    "cues": [[491, "The catch"], [497, "They turn upward together"], [504.4, "Fire inside water"]]
+  }
+]
