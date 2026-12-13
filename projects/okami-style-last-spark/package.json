@@ -1,0 +1,11 @@
+{
+  "name": "last-spark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node render.mjs serve" },
+  "dependencies": {
+    "playwright-core": "^1.63.0",
+    "three": "^0.186.1"
+  }
+}
