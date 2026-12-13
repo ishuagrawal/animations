@@ -1,0 +1,7 @@
+# Build outputs (rebuild with the commands in README.md)
+film/
+work/
+sound/
+.venv/
+node_modules/
+.ruff_cache/
