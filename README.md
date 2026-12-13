@@ -5,6 +5,7 @@ tokens it took, and the commands to render it.
 
 | Preview | Project |
 | --- | --- |
+| <a href="projects/anime-cooking/"><img src="projects/anime-cooking/banner.jpg" width="320" alt="anime-cooking"></a> | [**anime-cooking**](projects/anime-cooking/)<br>Hand-drawn-style short: a train conductor comes home to her father's noodle shop |
 | <a href="projects/auto-compact-cost/"><img src="projects/auto-compact-cost/banner.jpg" width="320" alt="auto-compact-cost"></a> | [**auto-compact-cost**](projects/auto-compact-cost/)<br>Why total cost forms a U across auto-compact settings |
 | <a href="projects/bypass-permissions-disasters/"><img src="projects/bypass-permissions-disasters/banner.jpg" width="320" alt="bypass-permissions-disasters"></a> | [**bypass-permissions-disasters**](projects/bypass-permissions-disasters/)<br>Real failures of an unsupervised agent in bypass-permissions mode |
 | <a href="projects/claude-vs-kimi-fight/"><img src="projects/claude-vs-kimi-fight/banner.jpg" width="320" alt="claude-vs-kimi-fight"></a> | [**claude-vs-kimi-fight**](projects/claude-vs-kimi-fight/)<br>Comic-shaded 3D fight for Kimi K3.1's launch |
