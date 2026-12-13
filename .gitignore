@@ -5,7 +5,7 @@ dist/
 *.log
 projects/*/out/
 
-# Project commits contain only source code + README (see CLAUDE.md)
+# Project commits contain only source code, README and banner.jpg (see AGENTS.md)
 .claude/
 **/HANDOFF.md
 **/NOTES.md
@@ -27,7 +27,7 @@ __pycache__/
 *.zip
 *.tar*
 projects/**/*.png
-!projects/*/preview.png
 projects/**/*.jpg
+!projects/*/banner.jpg
 projects/**/*.jpeg
 projects/**/*.webp

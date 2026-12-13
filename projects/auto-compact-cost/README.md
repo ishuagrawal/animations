@@ -1,15 +1,16 @@
-![The Sweet Spot: where to compact, by kind of request](preview.png)
+![The U-shaped total-cost curve across auto-compact settings, with the sweet spot marked](banner.jpg)
 
-# The Sweet Spot
+# Auto-Compact Cost
 
 One graph, ridden by Clawd: why every request costs more as the context grows, what each auto-compact costs, why total cost
 forms a U across compaction settings, and how the bottom of that U moves with the kinds of requests you make.
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code. The cost model in `src/model.js` uses Opus 5.5 cache pricing
-  and request sizes, compaction sizes and request types measured from the author's own Claude Code session history.
-- **Equivalent API cost:** about $31 (session token usage × Opus 5.5 API pricing).
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
+- **Reasoning effort:** `xhigh`
+- **Tokens:** 936.8K output, 261M cache-read, 2.7M cache-write (1h) and 1.1K uncached input tokens over 474 API requests (two sessions)
+- **Estimated API cost:** ≈ $93 (tokens × current API list prices)
 
 ## Generate the video
 
