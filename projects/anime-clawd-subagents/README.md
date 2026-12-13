@@ -14,6 +14,7 @@ and together they make a rainbow kakigōri (Japanese shaved ice) and watch the f
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
+| **Made** | Oct 6, 2026 |
 
 ## Generate the video
 

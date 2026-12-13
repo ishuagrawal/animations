@@ -15,6 +15,7 @@ along the way: before the prompt, with it, during the work, with the answer, and
 | **Tokens** | 725M input (98% read from cache) · 4.6M output |
 | **Work** | 2,096 API requests in 1 session + 26 subagents |
 | **Also used** | narration script drafted by Gemini 4 Neon (Extra High) in Antigravity, then fact-checked; voice by ElevenLabs (`eleven_v4`, voice "Jennica") |
+| **Made** | Nov 25–26, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

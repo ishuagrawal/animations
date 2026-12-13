@@ -15,6 +15,7 @@ shape of a seal. A papercraft storybook-RPG look inspired by *Paper Mario: The T
 | **Estimated API cost** | ≈ $114 at current API list prices |
 | **Tokens** | 167M input (98% read from cache) · 790K output |
 | **Work** | 286 API requests in 1 session |
+| **Made** | Nov 10, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

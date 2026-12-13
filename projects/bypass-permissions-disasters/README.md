@@ -15,6 +15,7 @@ unsupervised-agent failures (`rm -rf`, force-push, deleted tests, `DROP DATABASE
 | **Estimated API cost** | ≈ $42 at current API list prices |
 | **Tokens** | 125M input (99% read from cache) · 555K output |
 | **Work** | 249 API requests in 1 session |
+| **Made** | Oct 7, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

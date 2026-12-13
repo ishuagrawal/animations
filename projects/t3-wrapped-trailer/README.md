@@ -15,6 +15,7 @@ lights and flies one continuous route through the Wrapped site's own chapters to
 | **Estimated API cost** | ≈ $144 at current API list prices |
 | **Tokens** | 435M input (99% read from cache) · 1.6M output |
 | **Work** | 905 API requests in 3 sessions + 3 subagents (an earlier version, made in another session, isn't counted) |
+| **Made** | Dec 8–9, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

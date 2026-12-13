@@ -14,6 +14,7 @@ comic-book chase in which Clawd goes to get Pip back, and needs two primes to do
 | **Estimated API cost** | ≈ $30 at current API list prices |
 | **Tokens** | 133M input (98% read from cache) · 1.0M output |
 | **Work** | 299 API requests in 1 session + 2 subagents |
+| **Made** | Dec 6, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

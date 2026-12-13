@@ -15,6 +15,7 @@ painterly style of *The Wild Robot*, reworked from `fallen-star-windmill`.
 | **Estimated API cost** | ≈ $255 at current API list prices |
 | **Tokens** | 731M input (97% read from cache) · 222K output |
 | **Work** | 1,405 API requests in part of the session that made `fallen-star-windmill` + 6 subagents |
+| **Made** | Oct 8, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

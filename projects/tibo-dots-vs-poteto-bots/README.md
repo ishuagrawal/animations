@@ -14,6 +14,7 @@ one-take short in the cel-shaded sumi-e-on-washi style of *Ōkami*, every model,
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
+| **Made** | Oct 6–7, 2026 |
 
 ## Generate the video
 

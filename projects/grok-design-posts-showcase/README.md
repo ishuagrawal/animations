@@ -15,6 +15,7 @@ card with "now has taste".
 | **Estimated API cost** | ≈ $24 at current API list prices |
 | **Tokens** | 67.6M input (99% read from cache) · 321K output |
 | **Work** | 193 API requests in 1 session |
+| **Made** | Nov 1, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

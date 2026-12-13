@@ -15,6 +15,7 @@ anime landscapes in [this reference reel](https://www.youtube.com/watch?v=GpPUa7
 | **Estimated API cost** | ≈ $35 at current API list prices |
 | **Tokens** | 54.9M input (99% read from cache) · 371K output |
 | **Work** | 134 API requests in 1 session |
+| **Made** | Nov 9, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

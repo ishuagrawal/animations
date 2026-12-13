@@ -13,6 +13,7 @@ tools" opener: one object on a pale sweep, no cuts, each thing becoming the next
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
+| **Made** | Oct 5, 2026 |
 
 ## Generate the video
 

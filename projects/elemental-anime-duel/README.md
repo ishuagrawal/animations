@@ -16,6 +16,7 @@ write-up (cue sheet, music timing, how the film is built) is in its original rep
 | **Estimated API cost** | ≈ $219 at current API list prices |
 | **Tokens** | 372M input (99% read from cache) · 1.1M output |
 | **Work** | 1 session; request count not recorded |
+| **Made** | Dec 11–12, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

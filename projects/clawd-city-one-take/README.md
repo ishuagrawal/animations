@@ -13,6 +13,7 @@ a Queens rooftop, and one continuous camera move follows the chase around a sing
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
+| **Made** | Sep 30, 2026 |
 
 ## Generate the video
 

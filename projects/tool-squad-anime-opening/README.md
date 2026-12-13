@@ -15,6 +15,7 @@ parallel subagents, and turns a stadium scoreboard from all-red to all-green.
 | **Estimated API cost** | ≈ $22 at current API list prices |
 | **Tokens** | 56.8M input (99% read from cache) · 329K output |
 | **Work** | 161 API requests in 1 session |
+| **Made** | Oct 7–8, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

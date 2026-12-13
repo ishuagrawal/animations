@@ -15,6 +15,7 @@ style, invents a new story, animates it in code, scores it, and hands back a bra
 | **Estimated API cost** | ≈ $27 at current API list prices |
 | **Tokens** | 80.5M input (99% read from cache) · 311K output |
 | **Work** | 208 API requests in 1 session + 1 subagent |
+| **Made** | Oct 8, 2026 |
 
 <details>
 <summary>Token breakdown</summary>
