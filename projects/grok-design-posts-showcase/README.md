@@ -1,3 +1,5 @@
+![Grok Bot's "top design posts" search, showing a koi-pond wishing-well design by @nickbakeddesign](banner.jpg)
+
 # Grok Design Posts Showcase
 
 A ~24-second showcase of a Grok Bot skill that finds the top design posts on X: Grok Bot turns into the X search
