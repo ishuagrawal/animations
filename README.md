@@ -3,21 +3,21 @@
 Code-generated animated films, one folder per film. Each project's README has its banner, premise, the model and
 tokens it took, and the commands to render it.
 
-| Project | What it is |
+| Preview | Project |
 | --- | --- |
-| [auto-compact-cost](projects/auto-compact-cost/) | Why total cost forms a U across auto-compact settings |
-| [bypass-permissions-disasters](projects/bypass-permissions-disasters/) | Real failures of an unsupervised agent in bypass-permissions mode |
-| [claude-vs-kimi-fight](projects/claude-vs-kimi-fight/) | Comic-shaded 3D fight for Kimi K3.1's launch |
-| [coding-agent-data-flows](projects/coding-agent-data-flows/) | Everything a coding agent can send while fixing one bug |
-| [fallen-star-windmill](projects/fallen-star-windmill/) | Wordless 3D short: returning a fallen star to its constellation |
-| [grok-design-posts-showcase](projects/grok-design-posts-showcase/) | Grok Bot skill that finds the top design posts on X |
-| [llm-reply-infographic](projects/llm-reply-infographic/) | Animated kitchen-line poster of how an LLM writes a reply |
-| [rsa-factoring-chase](projects/rsa-factoring-chase/) | Neon action chase to factor RSA-896 |
-| [skills-70-stars-thank-you](projects/skills-70-stars-thank-you/) | Thank-you for 70 stars on the skills repo |
-| [tool-squad-anime-opening](projects/tool-squad-anime-opening/) | 90s-anime opening starring Claude Code's tools |
-| [video-by-reference-explainer](projects/video-by-reference-explainer/) | Explainer for the `video-by-reference` skill |
-| [wildfire-regrowth](projects/wildfire-regrowth/) | Wordless 3D short: carrying the last seed through a storm |
-| [world-cultures-tapestry](projects/world-cultures-tapestry/) | One thread through nineteen cultures' textile traditions |
+| <a href="projects/auto-compact-cost/"><img src="projects/auto-compact-cost/banner.jpg" width="320" alt="auto-compact-cost"></a> | [**auto-compact-cost**](projects/auto-compact-cost/)<br>Why total cost forms a U across auto-compact settings |
+| <a href="projects/bypass-permissions-disasters/"><img src="projects/bypass-permissions-disasters/banner.jpg" width="320" alt="bypass-permissions-disasters"></a> | [**bypass-permissions-disasters**](projects/bypass-permissions-disasters/)<br>Real failures of an unsupervised agent in bypass-permissions mode |
+| <a href="projects/claude-vs-kimi-fight/"><img src="projects/claude-vs-kimi-fight/banner.jpg" width="320" alt="claude-vs-kimi-fight"></a> | [**claude-vs-kimi-fight**](projects/claude-vs-kimi-fight/)<br>Comic-shaded 3D fight for Kimi K3.1's launch |
+| <a href="projects/coding-agent-data-flows/"><img src="projects/coding-agent-data-flows/banner.jpg" width="320" alt="coding-agent-data-flows"></a> | [**coding-agent-data-flows**](projects/coding-agent-data-flows/)<br>Everything a coding agent can send while fixing one bug |
+| <a href="projects/fallen-star-windmill/"><img src="projects/fallen-star-windmill/banner.jpg" width="320" alt="fallen-star-windmill"></a> | [**fallen-star-windmill**](projects/fallen-star-windmill/)<br>Wordless 3D short: returning a fallen star to its constellation |
+| <sub>no preview: the source clips it needs aren't in the repo</sub> | [**grok-design-posts-showcase**](projects/grok-design-posts-showcase/)<br>Grok Bot skill that finds the top design posts on X |
+| <a href="projects/llm-reply-infographic/"><img src="projects/llm-reply-infographic/banner.jpg" width="320" alt="llm-reply-infographic"></a> | [**llm-reply-infographic**](projects/llm-reply-infographic/)<br>Animated kitchen-line poster of how an LLM writes a reply |
+| <a href="projects/rsa-factoring-chase/"><img src="projects/rsa-factoring-chase/banner.jpg" width="320" alt="rsa-factoring-chase"></a> | [**rsa-factoring-chase**](projects/rsa-factoring-chase/)<br>Neon action chase to factor RSA-896 |
+| <a href="projects/skills-70-stars-thank-you/"><img src="projects/skills-70-stars-thank-you/banner.jpg" width="320" alt="skills-70-stars-thank-you"></a> | [**skills-70-stars-thank-you**](projects/skills-70-stars-thank-you/)<br>Thank-you for 70 stars on the skills repo |
+| <a href="projects/tool-squad-anime-opening/"><img src="projects/tool-squad-anime-opening/banner.jpg" width="320" alt="tool-squad-anime-opening"></a> | [**tool-squad-anime-opening**](projects/tool-squad-anime-opening/)<br>90s-anime opening starring Claude Code's tools |
+| <a href="projects/video-by-reference-explainer/"><img src="projects/video-by-reference-explainer/banner.jpg" width="320" alt="video-by-reference-explainer"></a> | [**video-by-reference-explainer**](projects/video-by-reference-explainer/)<br>Explainer for the `video-by-reference` skill |
+| <a href="projects/wildfire-regrowth/"><img src="projects/wildfire-regrowth/banner.jpg" width="320" alt="wildfire-regrowth"></a> | [**wildfire-regrowth**](projects/wildfire-regrowth/)<br>Wordless 3D short: carrying the last seed through a storm |
+| <a href="projects/world-cultures-tapestry/"><img src="projects/world-cultures-tapestry/banner.jpg" width="320" alt="world-cultures-tapestry"></a> | [**world-cultures-tapestry**](projects/world-cultures-tapestry/)<br>One thread through nineteen cultures' textile traditions |
 
 ## Layout
 
