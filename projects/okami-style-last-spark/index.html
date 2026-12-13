@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Last Spark</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0d0b09; overflow: hidden; }
+      #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+      canvas { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; display: block; background: #000; cursor: pointer; }
+      .veil { position: fixed; inset: 0; display: grid; place-items: center; border: 0; background: rgba(13, 11, 9, 0.5); color: #efe6d6; font: 500 20px 'Hiragino Mincho ProN', serif; }
+      .veil[hidden], #bar[hidden] { display: none; }
+      #play { cursor: pointer; }
+      #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; align-items: center; padding: 10px 16px; background: linear-gradient(transparent, rgba(8, 5, 4, 0.8)); color: #efe6d6; font: 13px ui-monospace, Menlo, monospace; opacity: 0; transition: opacity 200ms; }
+      #bar:hover { opacity: 1; }
+      #scrub { flex: 1; accent-color: #c4302b; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+    <div id="status" class="veil">Grinding ink…</div>
+    <button id="play" class="veil" aria-label="Play" hidden>▶ THE LAST SPARK — sound on · space to pause · R to restart</button>
+    <div id="bar" hidden><input id="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Scrub" /><span id="clock">0.0s</span></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
