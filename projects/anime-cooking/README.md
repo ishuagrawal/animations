@@ -15,7 +15,7 @@ At the end of a rainy shift, a train conductor finds the lights still on in her 
 | **Estimated API cost** | ≈ $17 at current API list prices |
 | **Tokens** | 24.5M input (99% read from cache) · 118K output |
 | **Work** | the original film ($8.62) and a second revision ($8.46); request count not recorded |
-| **Made** | Dec 11, 2026 |
+| **Finished** | Dec 11, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

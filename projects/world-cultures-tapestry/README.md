@@ -14,7 +14,7 @@ from papyrus, kente and batik to wampum, felt and sashiko. At the end the whole 
 | **Estimated API cost** | ≈ $120 at current API list prices |
 | **Tokens** | 166M input (94% read from cache) · 1.8M output |
 | **Work** | 422 API requests in 1 session + 6 subagents |
-| **Made** | Nov 24, 2026 |
+| **Finished** | Nov 24, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

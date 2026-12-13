@@ -14,7 +14,7 @@ IKEA "Together" motion piece: the 70th star lands, and Claude throws a party tha
 | **Estimated API cost** | ≈ $32 at current API list prices |
 | **Tokens** | 101M input (99% read from cache) · 310K output |
 | **Work** | 1 cloud session (numbers as that session reported them) |
-| **Made** | Oct 20, 2026 |
+| **Finished** | Oct 20, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

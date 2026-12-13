@@ -15,7 +15,7 @@ spotlight), and Kimi wins the tiebreaker on price.
 | **Estimated API cost** | ≈ $24 at current API list prices |
 | **Tokens** | 65.9M input (99% read from cache) · 312K output |
 | **Work** | 186 API requests in 1 session |
-| **Made** | Oct 23, 2026 |
+| **Finished** | Oct 23, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

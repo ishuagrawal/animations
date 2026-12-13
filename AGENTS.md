@@ -66,7 +66,7 @@ and labels. Nothing else goes in it.
 | **Estimated API cost** | ≈ $120 at current API list prices |
 | **Tokens** | 166M input (94% read from cache) · 1.8M output |
 | **Work** | 422 API requests in 1 session + 6 subagents |
-| **Made** | Nov 24, 2026 |
+| **Finished** | Nov 24, 2026 |
 
 <details>
 <summary>Token breakdown</summary>
@@ -105,8 +105,7 @@ Writes `out/<name>.mp4` (<resolution, fps, length>).
 - **Tokens**: `N input (P% read from cache) · N output`. Input is uncached + cache-written + cache-read tokens
   together; P is the cache-read share of that.
 - **Work**: `N API requests in N session(s) + N subagent(s)` (drop `+ N subagents` when there were none).
-- **Made**: the day the film was made, `Nov 24, 2026`, or the range when the work ran over several days
-  (`Oct 7–8, 2026`, `Nov 30 – Dec 1, 2026`): from the first build session to the final render.
+- **Finished**: the one date the film was finished (its final render), as `Nov 24, 2026`.
 - **Token breakdown**: always these five rows in this order; `—` for zero.
 - Numbers: `M` with one decimal below 100M (`1.9M`), none above (`156M`); `K` the same way; plain digits below
   1,000.
@@ -116,12 +115,12 @@ Writes `out/<name>.mp4` (<resolution, fps, length>).
   the transcript's request records.
 - If the numbers can't be measured (for example, a cloud session whose transcript isn't stored locally), keep the
   Model and Reasoning effort rows, write `not available` (with the reason) for Estimated API cost and Tokens, and
-  leave out Work and the breakdown; keep the Made row.
+  leave out Work and the breakdown; keep the Finished row.
 
 ## Root README
 
-The root `README.md` lists every project in one table, oldest first by its **Made** date (by first day, then last day, then name). Each row has
+The root `README.md` lists every project in one table, oldest first by its **Finished** date (ties by name). Each row has
 the project's `banner.jpg` as a 320px-wide thumbnail linking to the project, then the project name in bold, a one-line
-description and the Made date in `<sub>`. When adding a project, insert its row in date order; don't append it at
+description and the Finished date in `<sub>`. When adding a project, insert its row in date order; don't append it at
 the end.
 

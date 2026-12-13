@@ -14,7 +14,7 @@ forms a U across compaction settings, and how the bottom of that U moves with th
 | **Estimated API cost** | ≈ $93 at current API list prices |
 | **Tokens** | 263M input (99% read from cache) · 937K output |
 | **Work** | 474 API requests in 2 sessions |
-| **Made** | Dec 2, 2026 |
+| **Finished** | Dec 2, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

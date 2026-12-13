@@ -14,7 +14,7 @@ and a lab full of 2026 news gags, to sunset on the balcony: a 91-second Spider-V
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
-| **Made** | Oct 2, 2026 |
+| **Finished** | Oct 2, 2026 |
 
 ## Generate the video
 

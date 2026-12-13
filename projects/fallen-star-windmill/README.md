@@ -15,7 +15,7 @@ back. A wordless one-minute 3D short in the painterly style of *The Wild Robot*.
 | **Estimated API cost** | ≈ $303 at current API list prices |
 | **Tokens** | 1,077M input (99% read from cache) · 1.0M output |
 | **Work** | 2,493 API requests in part of a session shared with `wildfire-regrowth` + 9 subagents |
-| **Made** | Oct 8, 2026 |
+| **Finished** | Oct 8, 2026 |
 
 <details>
 <summary>Token breakdown</summary>

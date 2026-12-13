@@ -13,7 +13,7 @@ analyze, design), each on its own colour card in a costume, each flipping to its
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in an October–November 2026 session whose transcript is no longer stored on this Mac) |
-| **Made** | Oct 2, 2026 |
+| **Finished** | Oct 2, 2026 |
 
 ## Generate the video
 

@@ -14,7 +14,7 @@ The flow started as a statechart drawn with the [statechart skill](https://githu
 | **Reasoning effort** | not recorded |
 | **Estimated API cost** | not available |
 | **Tokens** | not available (built in a cloud session whose transcript isn't stored locally) |
-| **Made** | Oct 31, 2026 |
+| **Finished** | Oct 31, 2026 |
 
 ## View it
 
