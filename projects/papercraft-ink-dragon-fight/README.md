@@ -1,0 +1,42 @@
+![Claude fights the ink dragon on the festival stage with a brush stroke of red](banner.jpg)
+
+# Papercraft Ink Dragon Fight
+
+A drop of ink falls on a storybook and soaks through into the paper town inside it. Clawd, painting lanterns for the
+festival, fights the Sumi-e dragon it becomes with a brush and four pots of colour, and wins by being exactly the
+shape of a seal. A papercraft storybook-RPG look inspired by *Paper Mario: The Thousand-Year Door* (~1:38).
+
+## Model
+
+- **Model:** Claude Fable 5.2 (`claude-fable-5-2`) in Claude Code, using the `video-by-reference` skill
+- **Reasoning effort:** `xhigh`
+- **Tokens:** 790.3K output, 164M cache-read, 3.1M cache-write (1h) and 644 uncached input tokens over 286 API requests (one session)
+- **Estimated API cost:** ≈ $114 (tokens × current API list prices)
+
+## Generate the video
+
+Requires macOS on Apple silicon (the renderer drives the Metal GPU), Node 22+, `ffmpeg` on `PATH`, and Playwright's
+`chrome-headless-shell` (or Google Chrome). System fonts used: Marker Felt, Baskerville. From this folder:
+
+```bash
+npm install
+```
+
+```bash
+node render/render.mjs --audio-only
+```
+
+```bash
+node render/render.mjs --reuse-audio
+```
+
+Writes `out/papercraft-ink-dragon-fight.mp4` (1920×1080, 30 fps, soundtrack synthesized in-browser; about 12 minutes). Optional flags:
+`--from 52 --to 66` (partial render to `out/preview.mp4`), `--stills 14.6,59,76.2 --still-scale 1` (PNG stills).
+
+To preview live in a browser (space = play, ←/→ = step), serve this folder on the project's port:
+
+```bash
+npx serve -l 4108 .
+```
+
+then open http://localhost:4108/
