@@ -7,12 +7,21 @@ along the way: before the prompt, with it, during the work, with the answer, and
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code; Claude Haiku 5.5 (`claude-haiku-5-5`) for 5 requests
-- **Reasoning effort:** `xhigh`
-- **Tokens:** 4.6M output, 708M cache-read, 4.2M cache-write (1h), 12.4M cache-write (5m) and 4.7K uncached input tokens over 2,096 API requests (one session and its 26 subagents)
-- **Estimated API cost:** ≈ $327 (tokens × current API list prices)
-- **Also used:** narration script drafted by Gemini 4 Neon (Extra High) in Antigravity, then fact-checked; voice by
-  ElevenLabs (`eleven_v4`, voice "Jennica")
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code; Claude Haiku 5.5 (`claude-haiku-5-5`) for 5 requests |
+| **Reasoning effort** | `xhigh` |
+| **Sessions** | 1 session + 26 subagents |
+| **API requests** | 2,096 |
+| **Output tokens** | 4.6M |
+| **Cache reads** | 708M |
+| **Cache writes (1h)** | 4.2M |
+| **Cache writes (5m)** | 12.4M |
+| **Uncached input** | 4.7K |
+| **Estimated API cost** | ≈ $327 |
+| **Also used** | narration script drafted by Gemini 4 Neon (Extra High) in Antigravity, then fact-checked; voice by ElevenLabs (`eleven_v4`, voice "Jennica") |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 

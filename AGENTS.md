@@ -45,13 +45,15 @@ Each project's `README.md` contains only:
 2. **Title**: the project name in words.
 3. **Premise**: 1–2 lines on what the video is about.
 4. **Model** section:
+   a two-column table (empty header row, bold labels), one row each, in this order:
    - **Model**: every model used and its id (for example `claude-opus-5-5`), and where (Claude Code, Claude Code on the
      web).
    - **Reasoning effort**: the effort the session ran at.
-   - **Tokens**: output, cache-read, cache-write (1h and 5m) and uncached input tokens, and the number of API requests,
-     for all sessions that built the project, subagents included.
+   - **Sessions**: how many sessions built it, and how many subagents.
+   - **API requests**, **Output tokens**, **Cache reads**, **Cache writes (1h)**, **Cache writes (5m)** and
+     **Uncached input**, for all sessions that built the project, subagents included (`—` for none).
    - **Estimated API cost**: tokens × current API list prices for each model (cache reads, 5-minute and 1-hour cache
-     writes each at their own rate).
+     writes each at their own rate), with a line under the table saying so.
 
    Take the numbers from the session transcripts (`~/.claude/projects/<session folder>/<session id>.jsonl` and
    `<session id>/subagents/*.jsonl`): sum `message.usage` over assistant messages, counting each `message.id` once.

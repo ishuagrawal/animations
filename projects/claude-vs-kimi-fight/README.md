@@ -8,10 +8,20 @@ spotlight), and Kimi wins the tiebreaker on price.
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
-- **Reasoning effort:** `xhigh`
-- **Tokens:** 311.5K output, 65.4M cache-read, 558.3K cache-write (1h) and 372 uncached input tokens over 186 API requests (one session)
-- **Estimated API cost:** ≈ $24 (tokens × current API list prices)
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Reasoning effort** | `xhigh` |
+| **Sessions** | 1 session |
+| **API requests** | 186 |
+| **Output tokens** | 311.5K |
+| **Cache reads** | 65.4M |
+| **Cache writes (1h)** | 558.3K |
+| **Cache writes (5m)** | — |
+| **Uncached input** | 372 |
+| **Estimated API cost** | ≈ $24 |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 

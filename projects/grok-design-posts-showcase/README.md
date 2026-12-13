@@ -8,10 +8,20 @@ card with "now has taste".
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
-- **Reasoning effort:** `high`
-- **Tokens:** 320.5K output, 67.0M cache-read, 564.0K cache-write (1h) and 478 uncached input tokens over 193 API requests (one session)
-- **Estimated API cost:** ≈ $24 (tokens × current API list prices)
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Reasoning effort** | `high` |
+| **Sessions** | 1 session |
+| **API requests** | 193 |
+| **Output tokens** | 320.5K |
+| **Cache reads** | 67.0M |
+| **Cache writes (1h)** | 564.0K |
+| **Cache writes (5m)** | — |
+| **Uncached input** | 478 |
+| **Estimated API cost** | ≈ $24 |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 

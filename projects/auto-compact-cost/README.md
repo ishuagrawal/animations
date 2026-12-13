@@ -7,10 +7,20 @@ forms a U across compaction settings, and how the bottom of that U moves with th
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
-- **Reasoning effort:** `xhigh`
-- **Tokens:** 936.8K output, 261M cache-read, 2.7M cache-write (1h) and 1.1K uncached input tokens over 474 API requests (two sessions)
-- **Estimated API cost:** ≈ $93 (tokens × current API list prices)
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Reasoning effort** | `xhigh` |
+| **Sessions** | 2 sessions |
+| **API requests** | 474 |
+| **Output tokens** | 936.8K |
+| **Cache reads** | 261M |
+| **Cache writes (1h)** | 2.7M |
+| **Cache writes (5m)** | — |
+| **Uncached input** | 1.1K |
+| **Estimated API cost** | ≈ $93 |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 

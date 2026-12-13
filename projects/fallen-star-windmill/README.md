@@ -8,10 +8,20 @@ back. A wordless one-minute 3D short in the painterly style of *The Wild Robot*.
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
-- **Reasoning effort:** `xhigh`
-- **Tokens:** 1.0M output, 1,064M cache-read, 1.9M cache-write (1h), 10.8M cache-write (5m) and 5.1K uncached input tokens over 2,493 API requests (the first part of a session shared with `wildfire-regrowth`, and its 9 subagents)
-- **Estimated API cost:** ≈ $303 (tokens × current API list prices)
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Reasoning effort** | `xhigh` |
+| **Sessions** | first part of a session shared with `wildfire-regrowth` + 9 subagents |
+| **API requests** | 2,493 |
+| **Output tokens** | 1.0M |
+| **Cache reads** | 1,064M |
+| **Cache writes (1h)** | 1.9M |
+| **Cache writes (5m)** | 10.8M |
+| **Uncached input** | 5.1K |
+| **Estimated API cost** | ≈ $303 |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 

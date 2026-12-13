@@ -7,10 +7,20 @@ from papyrus, kente and batik to wampum, felt and sashiko. At the end the whole 
 
 ## Model
 
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code
-- **Reasoning effort:** `xhigh`
-- **Tokens:** 1.8M output, 156M cache-read, 1.9M cache-write (1h), 7.5M cache-write (5m) and 986 uncached input tokens over 422 API requests (one session and its 6 subagents)
-- **Estimated API cost:** ≈ $120 (tokens × current API list prices)
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Reasoning effort** | `xhigh` |
+| **Sessions** | 1 session + 6 subagents |
+| **API requests** | 422 |
+| **Output tokens** | 1.8M |
+| **Cache reads** | 156M |
+| **Cache writes (1h)** | 1.9M |
+| **Cache writes (5m)** | 7.5M |
+| **Uncached input** | 986 |
+| **Estimated API cost** | ≈ $120 |
+
+Costs are the tokens above × current API list prices for each model.
 
 ## Generate the video
 
