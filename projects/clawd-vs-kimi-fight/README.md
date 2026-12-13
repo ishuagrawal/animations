@@ -1,9 +1,9 @@
-![Claude and Kimi squaring off on a moonlit stage under fighting-game health bars](banner.jpg)
+![Clawd and Kimi squaring off on a moonlit stage under fighting-game health bars](banner.jpg)
 
-# Claude vs Kimi Fight
+# Clawd vs Kimi Fight
 
 A ~34-second comic-shaded 3D fight celebrating Kimi K3.1's launch, in the style of the "Eggman and Gerald Dance
-Off" fan animation. Claude gets distilled into Kimi, they fight dead even (GPT-6 Astra and GPT-6.1 Sol never get a
+Off" fan animation. Clawd gets distilled into Kimi, they fight dead even (GPT-6 Astra and GPT-6.1 Sol never get a
 spotlight), and Kimi wins the tiebreaker on price.
 
 ## Model
@@ -46,7 +46,7 @@ node render/render.mjs --audio-only
 node render/render.mjs --reuse-audio
 ```
 
-Writes `out/claude-vs-kimi-fight.mp4` (1920×1080, 24 fps, soundtrack synthesized in-browser). Optional flags:
+Writes `out/clawd-vs-kimi-fight.mp4` (1920×1080, 24 fps, soundtrack synthesized in-browser). Optional flags:
 `--from 10 --to 14` (partial render), `--stills 3.2,10.5` (PNG stills).
 
 To preview live in a browser (space = play, ←/→ = step), serve this folder on the project's port:

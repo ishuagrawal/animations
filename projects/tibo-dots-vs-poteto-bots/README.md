@@ -1,6 +1,6 @@
 ![Tibo and Lauren in a tug-of-war over the glowing Spark at the summit altar while their two crews brawl in a cloud of Ōkami swirl-puffs](banner.jpg)
 
-# Okami-Style Last Spark
+# Tibo Dots vs Poteto Bots
 
 Lauren, with her Grok bots and a steaming sweet potato, and Tibo, with his Temu-boxed dots and a reset button, race up an
 ink-painted mountain for the Spark, until a giant plush Muse steals it and they have to win it back together. A 178 s

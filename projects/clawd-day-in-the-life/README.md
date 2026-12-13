@@ -1,8 +1,8 @@
 ![Comic-print title card: "A Day in the Life of Claude" lettered over a blue San Francisco apartment block at dawn](banner.jpg)
 
-# Claude Day in the Life
+# Clawd Day in the Life
 
-One day in Claude's life in San Francisco, from the 7 AM alarm through breakfast, the Muni commute, 48,213 sessions
+One day in Clawd's life in San Francisco, from the 7 AM alarm through breakfast, the Muni commute, 48,213 sessions
 and a lab full of 2026 news gags, to sunset on the balcony: a 91-second Spider-Verse-style comic-print short
 (Three.js + Web Audio). Fan-made parody; not affiliated with Anthropic.
 
