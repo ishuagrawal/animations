@@ -35,21 +35,29 @@ along the way: before the prompt, with it, during the work, with the answer, and
 Prerequisites: Node ≥ 22, `ffmpeg`, Playwright's `chrome-headless-shell` (or Google Chrome), Python 3 with `numpy` and
 `scipy`. Text uses SF Pro Rounded and SF Mono.
 
-1. Narration: generate each line of `audio/voice.json` with ElevenLabs (that voice and model) and save it as
-   `out/vo/<line id>.mp3`. Then measure the lines and paste the printed `VO` map into `src/timeline.js`:
+1. Narration: download the original 35 clips (one mp3 per line of `audio/voice.json`) from the
+   [narration release](https://github.com/ishuagrawal/animations/releases/tag/coding-agent-data-flows-narration) into
+   `out/vo/`. The `VO` map in `src/timeline.js` and the subtitle timings in `src/vo_words.js` already match them.
 
 ```bash
 cd projects/coding-agent-data-flows
-python3 audio/score.py measure out/vo
+curl -LO https://github.com/ishuagrawal/animations/releases/download/coding-agent-data-flows-narration/coding-agent-data-flows-narration.zip
+mkdir -p out && unzip -o coding-agent-data-flows-narration.zip -d out && rm coding-agent-data-flows-narration.zip
 ```
 
-2. Word timings for the subtitles: transcribe each line with ElevenLabs Scribe (`eleven_scribe_v1`) and save its
-   word list as `out/scribe/<line id>.json`. Then the timings, the score (composed in code to the cue sheet) and the mix
-   (narration, effects, ducked music):
+   To record new narration instead: generate each line with ElevenLabs (that voice and model) as
+   `out/vo/<line id>.mp3`, paste the `VO` map printed by `python3 audio/score.py measure out/vo` into
+   `src/timeline.js`, transcribe each line with ElevenLabs Scribe (`eleven_scribe_v1`) into
+   `out/scribe/<line id>.json`, then rebuild the subtitle timings:
 
 ```bash
 node audio/say.mjs > out/say.json
 python3 audio/scribe_words.py out/scribe out/vo out/say.json > out/vo_words.js && mv out/vo_words.js src/vo_words.js
+```
+
+2. The score (composed in code to the cue sheet) and the mix (narration, effects, ducked music):
+
+```bash
 node audio/cues.mjs > out/cues-audio.json
 python3 audio/compose.py out/cues-audio.json out/music.wav
 python3 audio/score.py mix out/cues-audio.json out/vo out/coding-agent-data-flows.wav --music out/music.wav
