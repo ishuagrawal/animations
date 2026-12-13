@@ -10,18 +10,24 @@ shape of a seal. A papercraft storybook-RPG look inspired by *Paper Mario: The T
 
 | | |
 | --- | --- |
-| **Model** | Claude Fable 5.2 (`claude-fable-5-2`) in Claude Code, using the `video-by-reference` skill |
+| **Model** | Claude Fable 5.2 (`claude-fable-5-2`), in Claude Code with the `video-by-reference` skill |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session |
-| **API requests** | 286 |
-| **Output tokens** | 790.3K |
-| **Cache reads** | 164M |
-| **Cache writes (1h)** | 3.1M |
-| **Cache writes (5m)** | — |
-| **Uncached input** | 644 |
-| **Estimated API cost** | ≈ $114 |
+| **Estimated API cost** | ≈ $114 at current API list prices |
+| **Tokens** | 167M input (98% read from cache) · 790K output |
+| **Work** | 286 API requests in 1 session |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 164M |
+| Input written to cache (1h) | 3.1M |
+| Input written to cache (5m) | — |
+| Input not cached | 644 |
+| Output | 790K |
+
+</details>
 
 ## Generate the video
 

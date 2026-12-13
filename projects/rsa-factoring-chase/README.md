@@ -9,18 +9,24 @@ comic-book chase in which Clawd goes to get Pip back, and needs two primes to do
 
 | | |
 | --- | --- |
-| **Model** | Claude Sonnet 5.6 (routed from Claude Sonnet 5.5, `claude-sonnet-5-5`) in Claude Code; Claude Haiku 5.5 (`claude-haiku-5-5`) for 8 requests |
+| **Model** | Claude Sonnet 5.6 (routed from `claude-sonnet-5-5`), plus Claude Haiku 5.5 (`claude-haiku-5-5`) for 8 requests, in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session + 2 subagents |
-| **API requests** | 299 |
-| **Output tokens** | 1.0M |
-| **Cache reads** | 131M |
-| **Cache writes (1h)** | 1.9M |
-| **Cache writes (5m)** | 228.1K |
-| **Uncached input** | 638 |
-| **Estimated API cost** | ≈ $30 |
+| **Estimated API cost** | ≈ $30 at current API list prices |
+| **Tokens** | 133M input (98% read from cache) · 1.0M output |
+| **Work** | 299 API requests in 1 session + 2 subagents |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 131M |
+| Input written to cache (1h) | 1.9M |
+| Input written to cache (5m) | 228K |
+| Input not cached | 638 |
+| Output | 1.0M |
+
+</details>
 
 ## Generate the video
 

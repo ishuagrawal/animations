@@ -10,18 +10,24 @@ anime landscapes in [this reference reel](https://www.youtube.com/watch?v=GpPUa7
 
 | | |
 | --- | --- |
-| **Model** | Claude Fable 5.2 (`claude-fable-5-2`) in Claude Code, using the `video-by-reference` skill |
+| **Model** | Claude Fable 5.2 (`claude-fable-5-2`), in Claude Code with the `video-by-reference` skill |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session |
-| **API requests** | 134 |
-| **Output tokens** | 370.7K |
-| **Cache reads** | 54.3M |
-| **Cache writes (1h)** | 611.5K |
-| **Cache writes (5m)** | — |
-| **Uncached input** | 306 |
-| **Estimated API cost** | ≈ $35 |
+| **Estimated API cost** | ≈ $35 at current API list prices |
+| **Tokens** | 54.9M input (99% read from cache) · 371K output |
+| **Work** | 134 API requests in 1 session |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 54.3M |
+| Input written to cache (1h) | 611K |
+| Input written to cache (5m) | — |
+| Input not cached | 306 |
+| Output | 371K |
+
+</details>
 
 ## Generate the video
 

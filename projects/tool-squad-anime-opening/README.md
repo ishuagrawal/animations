@@ -10,18 +10,24 @@ parallel subagents, and turns a stadium scoreboard from all-red to all-green.
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session |
-| **API requests** | 161 |
-| **Output tokens** | 329.1K |
-| **Cache reads** | 56.2M |
-| **Cache writes (1h)** | 556.6K |
-| **Cache writes (5m)** | — |
-| **Uncached input** | 322 |
-| **Estimated API cost** | ≈ $22 |
+| **Estimated API cost** | ≈ $22 at current API list prices |
+| **Tokens** | 56.8M input (99% read from cache) · 329K output |
+| **Work** | 161 API requests in 1 session |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 56.2M |
+| Input written to cache (1h) | 557K |
+| Input written to cache (5m) | — |
+| Input not cached | 322 |
+| Output | 329K |
+
+</details>
 
 ## Generate the video
 

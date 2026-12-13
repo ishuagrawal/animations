@@ -10,18 +10,24 @@ painterly style of *The Wild Robot*, reworked from `fallen-star-windmill`.
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | second part of the session that made `fallen-star-windmill` + 6 subagents |
-| **API requests** | 1,405 |
-| **Output tokens** | 221.8K |
-| **Cache reads** | 710M |
-| **Cache writes (1h)** | 1.9M |
-| **Cache writes (5m)** | 18.7M |
-| **Uncached input** | 2.8K |
-| **Estimated API cost** | ≈ $255 |
+| **Estimated API cost** | ≈ $255 at current API list prices |
+| **Tokens** | 731M input (97% read from cache) · 222K output |
+| **Work** | 1,405 API requests in part of the session that made `fallen-star-windmill` + 6 subagents |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 710M |
+| Input written to cache (1h) | 1.9M |
+| Input written to cache (5m) | 18.7M |
+| Input not cached | 2.8K |
+| Output | 222K |
+
+</details>
 
 ## Generate the video
 

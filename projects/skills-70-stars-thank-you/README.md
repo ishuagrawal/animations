@@ -9,18 +9,24 @@ IKEA "Together" motion piece: the 70th star lands, and Claude throws a party tha
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code on the web |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code on the web |
 | **Reasoning effort** | not recorded |
-| **Sessions** | 1 cloud session (numbers as reported in that session) |
-| **API requests** | not recorded |
-| **Output tokens** | 310K |
-| **Cache reads** | 100M |
-| **Cache writes (1h)** | 640K |
-| **Cache writes (5m)** | — |
-| **Uncached input** | ~500 |
-| **Estimated API cost** | ≈ $32 |
+| **Estimated API cost** | ≈ $32 at current API list prices |
+| **Tokens** | 101M input (99% read from cache) · 310K output |
+| **Work** | 1 cloud session (numbers as that session reported them) |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 100M |
+| Input written to cache (1h) | 640K |
+| Input written to cache (5m) | — |
+| Input not cached | 500 |
+| Output | 310K |
+
+</details>
 
 ## Generate the video
 

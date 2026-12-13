@@ -10,18 +10,24 @@ unsupervised-agent failures (`rm -rf`, force-push, deleted tests, `DROP DATABASE
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session |
-| **API requests** | 249 |
-| **Output tokens** | 554.5K |
-| **Cache reads** | 124M |
-| **Cache writes (1h)** | 818.0K |
-| **Cache writes (5m)** | — |
-| **Uncached input** | 498 |
-| **Estimated API cost** | ≈ $42 |
+| **Estimated API cost** | ≈ $42 at current API list prices |
+| **Tokens** | 125M input (99% read from cache) · 555K output |
+| **Work** | 249 API requests in 1 session |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 124M |
+| Input written to cache (1h) | 818K |
+| Input written to cache (5m) | — |
+| Input not cached | 498 |
+| Output | 555K |
+
+</details>
 
 ## Generate the video
 

@@ -9,19 +9,25 @@ along the way: before the prompt, with it, during the work, with the answer, and
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code; Claude Haiku 5.5 (`claude-haiku-5-5`) for 5 requests |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), plus Claude Haiku 5.5 (`claude-haiku-5-5`) for 5 requests, in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session + 26 subagents |
-| **API requests** | 2,096 |
-| **Output tokens** | 4.6M |
-| **Cache reads** | 708M |
-| **Cache writes (1h)** | 4.2M |
-| **Cache writes (5m)** | 12.4M |
-| **Uncached input** | 4.7K |
-| **Estimated API cost** | ≈ $327 |
+| **Estimated API cost** | ≈ $327 at current API list prices |
+| **Tokens** | 725M input (98% read from cache) · 4.6M output |
+| **Work** | 2,096 API requests in 1 session + 26 subagents |
 | **Also used** | narration script drafted by Gemini 4 Neon (Extra High) in Antigravity, then fact-checked; voice by ElevenLabs (`eleven_v4`, voice "Jennica") |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 708M |
+| Input written to cache (1h) | 4.2M |
+| Input written to cache (5m) | 12.4M |
+| Input not cached | 4.7K |
+| Output | 4.6M |
+
+</details>
 
 ## Generate the video
 

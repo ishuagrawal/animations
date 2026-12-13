@@ -9,18 +9,24 @@ forms a U across compaction settings, and how the bottom of that U moves with th
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 2 sessions |
-| **API requests** | 474 |
-| **Output tokens** | 936.8K |
-| **Cache reads** | 261M |
-| **Cache writes (1h)** | 2.7M |
-| **Cache writes (5m)** | — |
-| **Uncached input** | 1.1K |
-| **Estimated API cost** | ≈ $93 |
+| **Estimated API cost** | ≈ $93 at current API list prices |
+| **Tokens** | 263M input (99% read from cache) · 937K output |
+| **Work** | 474 API requests in 2 sessions |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 261M |
+| Input written to cache (1h) | 2.7M |
+| Input written to cache (5m) | — |
+| Input not cached | 1.1K |
+| Output | 937K |
+
+</details>
 
 ## Generate the video
 

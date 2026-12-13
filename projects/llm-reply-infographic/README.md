@@ -10,9 +10,10 @@ The flow started as a statechart drawn with the [statechart skill](https://githu
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code on the web |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code on the web |
 | **Reasoning effort** | not recorded |
-| **Tokens and cost** | not available (built in a cloud session whose transcript isn't stored locally) |
+| **Estimated API cost** | not available |
+| **Tokens** | not available (built in a cloud session whose transcript isn't stored locally) |
 
 ## View it
 

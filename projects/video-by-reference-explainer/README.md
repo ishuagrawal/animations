@@ -10,18 +10,24 @@ style, invents a new story, animates it in code, scores it, and hands back a bra
 
 | | |
 | --- | --- |
-| **Model** | Claude Opus 5.5 (`claude-opus-5-5`) in Claude Code; Claude Haiku 5.5 (`claude-haiku-5-5`) for 9 requests |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), plus Claude Haiku 5.5 (`claude-haiku-5-5`) for 9 requests, in Claude Code |
 | **Reasoning effort** | `xhigh` |
-| **Sessions** | 1 session + 1 subagent |
-| **API requests** | 208 |
-| **Output tokens** | 310.9K |
-| **Cache reads** | 79.7M |
-| **Cache writes (1h)** | 607.1K |
-| **Cache writes (5m)** | 154.6K |
-| **Uncached input** | 416 |
-| **Estimated API cost** | ≈ $27 |
+| **Estimated API cost** | ≈ $27 at current API list prices |
+| **Tokens** | 80.5M input (99% read from cache) · 311K output |
+| **Work** | 208 API requests in 1 session + 1 subagent |
 
-Costs are the tokens above × current API list prices for each model.
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 79.7M |
+| Input written to cache (1h) | 607K |
+| Input written to cache (5m) | 155K |
+| Input not cached | 416 |
+| Output | 311K |
+
+</details>
 
 ## Generate the video
 
