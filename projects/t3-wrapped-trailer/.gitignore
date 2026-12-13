@@ -1,0 +1,16 @@
+# Inputs captured from the T3 Wrapped site or supplied by hand (see README.md); never committed
+snapshot/
+node_modules
+dist/
+dist-personas/
+frames/
+frames2/
+frames3/
+assets/
+harness/icons.ts
+harness/*.png
+music/*.mp3
+# Build outputs
+out/
+.venv/
+__pycache__/
