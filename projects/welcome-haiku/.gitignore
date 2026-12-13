@@ -1,0 +1,4 @@
+# Build outputs (rebuild with the commands in README.md)
+out/
+node_modules/
+.DS_Store
