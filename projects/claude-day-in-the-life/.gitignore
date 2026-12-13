@@ -1,0 +1,4 @@
+# Build outputs (rebuild with the commands in README.md)
+node_modules/
+out/
+a-day-in-the-life-of-claude-spiderverse.mp4

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A Day in the Life of Claude</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #17131d; overflow: hidden; font-family: ui-rounded, system-ui, sans-serif; }
+      #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+      canvas { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; display: block; background: #000; }
+      #play { position: fixed; inset: 0; display: grid; place-items: center; border: 0; background: rgba(23, 19, 29, 0.5); color: #fff3e0; font-size: 22px; cursor: pointer; }
+      #play[hidden], #bar[hidden] { display: none; }
+      #play span { background: #e07a48; padding: 16px 30px; border-radius: 999px; font-weight: 600; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); transition: transform 150ms ease-out; }
+      #play:hover span { transform: scale(1.05); }
+      #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 10px 16px; color: #fff3e0; font: 13px ui-monospace, Menlo, monospace; background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); }
+      #scrub { flex: 1; accent-color: #e07a48; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <div id="stage"><canvas id="c" width="1280" height="720"></canvas></div>
+    <button id="play" hidden><span>▶ Play · sound on</span></button>
+    <div id="bar" hidden><input id="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Scrub" /><span id="clock">0.0s</span></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
