@@ -1,0 +1,8 @@
+{
+  "name": "t3-wrapped-trailer-capture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.64.1"
+  }
+}
