@@ -1,0 +1,5 @@
+# Build outputs (rebuild with the commands in README.md)
+out/
+node_modules/
+kani-kakigori.mp4
+.DS_Store
