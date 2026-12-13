@@ -36,29 +36,81 @@ same time without interfering:
 
 ## README
 
-Each project's `README.md` contains only:
+Every project's `README.md` follows the template below exactly: same sections, same order, same Model table rows
+and labels. Nothing else goes in it.
 
-1. **Banner**, at the very top. Ideally the full-resolution video. GitHub only plays videos uploaded as attachments,
-   which the user has to do, so the default is a full-resolution frame from the final render: `banner.jpg`, the
-   film's own resolution (usually 1920×1080), JPEG at high quality (`ffmpeg -ss <t> -i out/<name>.mp4 -frames:v 1
-   -q:v 2 banner.jpg`). Pick a frame that shows what the film is about.
+1. **Banner**, at the very top. Ideally the full-resolution video, but GitHub only plays videos the user uploads as
+   attachments, so use a full-resolution frame of the final render: `banner.jpg` at the film's own resolution
+   (usually 1920×1080), high-quality JPEG (`ffmpeg -ss <t> -i out/<name>.mp4 -frames:v 1 -q:v 2 banner.jpg`). Pick a
+   frame that shows what the film is about, and describe it in the alt text.
 2. **Title**: the project name in words.
 3. **Premise**: 1–2 lines on what the video is about.
-4. **Model** section, laid out like this (copy an existing README):
-   - A two-column table with five rows:
-     - **Model**: every model used and its id (for example `claude-opus-5-5`), and where (Claude Code, Claude Code
-       on the web, plus any skill). Models used for only a few requests go after "plus … for N requests".
-     - **Reasoning effort**: the effort the session ran at.
-     - **Estimated API cost**: "≈ $N at current API list prices": tokens × each model's prices, with cache reads,
-       5-minute and 1-hour cache writes each at their own rate.
-     - **Tokens**: "N input (P% read from cache) · N output", where input counts uncached, cache-written and
-       cache-read tokens together.
-     - **Work**: "N API requests in N sessions + N subagents".
-   - Under it, a collapsed `<details>` block, "Token breakdown", with a table of counts for: input read from cache,
-     input written to cache (1h), input written to cache (5m), input not cached, and output.
-   - Counts cover all sessions that built the project, subagents included.
+4. **Model**: the five-row table, then the collapsed token breakdown (rules below).
+5. **Generate the video**: prerequisites and the exact commands (the preview port is optional).
 
-   Take the numbers from the session transcripts (`~/.claude/projects/<session folder>/<session id>.jsonl` and
-   `<session id>/subagents/*.jsonl`): sum `message.usage` over assistant messages, counting each `message.id` once.
-   The effort is recorded as `effort` in the transcript's request records.
-5. **Instructions to generate the video**: prerequisites and the exact commands (the preview port is optional).
+### Template
+
+````markdown
+![<what the banner frame shows>](banner.jpg)
+
+# <Project Name In Words>
+
+<1–2 lines: what the video is about.>
+
+## Model
+
+| | |
+| --- | --- |
+| **Model** | Claude Opus 5.5 (`claude-opus-5-5`), in Claude Code |
+| **Reasoning effort** | `xhigh` |
+| **Estimated API cost** | ≈ $120 at current API list prices |
+| **Tokens** | 166M input (94% read from cache) · 1.8M output |
+| **Work** | 422 API requests in 1 session + 6 subagents |
+
+<details>
+<summary>Token breakdown</summary>
+
+| Tokens | Count |
+| --- | ---: |
+| Input read from cache | 156M |
+| Input written to cache (1h) | 1.9M |
+| Input written to cache (5m) | 7.5M |
+| Input not cached | 986 |
+| Output | 1.8M |
+
+</details>
+
+## Generate the video
+
+Requires <prerequisites>. From this folder:
+
+```bash
+<exact command>
+```
+
+Writes `out/<name>.mp4` (<resolution, fps, length>).
+````
+
+### Model table rules
+
+- **Model**: every model used, with its id, and where it ran (`in Claude Code`, `in Claude Code on the web`, plus
+  `with the <name> skill` if one was used). A model used for only part of the work comes after the main one:
+  "Claude Sonnet 5.5 (`claude-sonnet-5-5`), plus Claude Haiku 5.5 (`claude-haiku-5-5`) for 8 requests, in Claude
+  Code".
+- **Reasoning effort**: the effort the session ran at, in backticks.
+- **Estimated API cost**: `≈ $N at current API list prices`, rounded to whole dollars. Price each model's tokens
+  at its own current API list rates, with cache reads, 5-minute cache writes and 1-hour cache writes each at their
+  own rate.
+- **Tokens**: `N input (P% read from cache) · N output`. Input is uncached + cache-written + cache-read tokens
+  together; P is the cache-read share of that.
+- **Work**: `N API requests in N session(s) + N subagent(s)` (drop `+ N subagents` when there were none).
+- **Token breakdown**: always these five rows in this order; `—` for zero.
+- Numbers: `M` with one decimal below 100M (`1.9M`), none above (`156M`); `K` the same way; plain digits below
+  1,000.
+- Counts cover every session that built the project, subagents included. Take them from the session transcripts
+  (`~/.claude/projects/<session folder>/<session id>.jsonl` and `<session id>/subagents/*.jsonl`): sum
+  `message.usage` over assistant messages, counting each `message.id` once. The effort is recorded as `effort` in
+  the transcript's request records.
+- If the numbers can't be measured (for example, a cloud session whose transcript isn't stored locally), keep the
+  Model and Reasoning effort rows, write `not available` (with the reason) for Estimated API cost and Tokens, and
+  leave out Work and the breakdown.
