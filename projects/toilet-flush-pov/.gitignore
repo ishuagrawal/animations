@@ -1,0 +1,12 @@
+out/
+cache/
+archive/
+docs/
+DESIGN.md
+.venv/
+audio/.cache/
+audio/report.json
+audio/track.npz
+audio/events.json
+post/edit.json
+sim/*.dylib
