@@ -30,6 +30,7 @@ tokens it took, and the commands to render it.
 | <a href="projects/t3-wrapped-trailer/"><img src="projects/t3-wrapped-trailer/banner.jpg" width="320" alt="t3-wrapped-trailer"></a> | [**t3-wrapped-trailer**](projects/t3-wrapped-trailer/)<br>A rocket flies through T3 Wrapped's year-in-review chapters to the share card<br><sub>Dec 9, 2026</sub> |
 | <a href="projects/anime-cooking/"><img src="projects/anime-cooking/banner.jpg" width="320" alt="anime-cooking"></a> | [**anime-cooking**](projects/anime-cooking/)<br>Hand-drawn-style short: a train conductor comes home to her father's noodle shop<br><sub>Dec 11, 2026</sub> |
 | <a href="projects/elemental-anime-duel/"><img src="projects/elemental-anime-duel/banner.jpg" width="320" alt="elemental-anime-duel"></a> | [**elemental-anime-duel**](projects/elemental-anime-duel/)<br>Fire-vs-water anime duel cut to Rossini, drawn by a C++20 / Metal renderer<br><sub>Dec 12, 2026</sub> |
+| <a href="projects/toilet-flush-pov/"><img src="projects/toilet-flush-pov/banner.jpg" width="320" alt="toilet-flush-pov"></a> | [**toilet-flush-pov**](projects/toilet-flush-pov/)<br>One unbroken point-of-view ride of being flushed, from the toilet bowl to a sunrise estuary<br><sub>Dec 29, 2026</sub> |
 
 ## Layout
 
