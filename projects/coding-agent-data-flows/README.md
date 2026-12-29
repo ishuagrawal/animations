@@ -5,6 +5,8 @@
 A developer asks a coding agent to fix one bug. The film follows everything a coding agent, open or closed source, can send
 along the way: before the prompt, with it, during the work, with the answer, and afterward.
 
+**Watch:** [YouTube](https://youtu.be/0sFb45RL-So)
+
 ## Model
 
 | | |

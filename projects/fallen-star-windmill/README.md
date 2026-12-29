@@ -6,6 +6,8 @@ Claude lives alone on a windmill above the clouds, and its only friend is a cons
 night the constellation's eye falls. Claude saves the tiny star, then rides a windmill sail into the sky to give it
 back. A wordless one-minute 3D short in the painterly style of *The Wild Robot*.
 
+**Watch:** [YouTube](https://youtu.be/mDG0z5cJqZY)
+
 ## Model
 
 | | |

@@ -5,6 +5,8 @@
 A 34-second Spider-Verse-style short made entirely in code (Three.js and Web Audio): a pigeon steals Clawd's pizza on
 a Queens rooftop, and one continuous camera move follows the chase around a single city corner, every hit on the beat.
 
+**Watch:** [YouTube](https://youtu.be/f7GmDzdY70M)
+
 ## Model
 
 | | |

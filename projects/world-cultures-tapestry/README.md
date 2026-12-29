@@ -5,6 +5,8 @@
 A red-gold thread runs through nineteen cultures, and every square it crosses is made in that people's own technique,
 from papyrus, kente and batik to wampum, felt and sashiko. At the end the whole tapestry appears, with one square left to weave.
 
+**Watch:** [YouTube](https://youtu.be/qQvSWZPfK-E)
+
 ## Model
 
 | | |

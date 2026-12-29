@@ -6,6 +6,8 @@ A ~24-second showcase of a Grok Bot skill that finds the top design posts on X: 
 bar, searches "top design posts", and retrieves 12 creators' UI, motion and visual work, ending on the Grok Bot end
 card with "now has taste".
 
+**Watch:** [YouTube](https://youtu.be/udz78TJ3i1c)
+
 ## Model
 
 | | |

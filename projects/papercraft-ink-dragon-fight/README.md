@@ -6,6 +6,8 @@ A drop of ink falls on a storybook and soaks through into the paper town inside 
 festival, fights the Sumi-e dragon it becomes with a brush and four pots of colour, and wins by being exactly the
 shape of a seal. A papercraft storybook-RPG look inspired by *Paper Mario: The Thousand-Year Door* (~1:38).
 
+**Watch:** [YouTube](https://youtu.be/Hpk3tZub3_k)
+
 ## Model
 
 | | |

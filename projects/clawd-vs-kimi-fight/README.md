@@ -6,6 +6,8 @@ A ~34-second comic-shaded 3D fight celebrating Kimi K3.1's launch, in the style 
 Off" fan animation. Clawd gets distilled into Kimi, they fight dead even (GPT-6 Astra and GPT-6.1 Sol never get a
 spotlight), and Kimi wins the tiebreaker on price.
 
+**Watch:** [YouTube](https://youtu.be/tAoiayv_89o)
+
 ## Model
 
 | | |

@@ -6,6 +6,8 @@ A developer runs Claude Code with `--dangerously-skip-permissions`, says "clean 
 the tests pass," and goes to bed — so Claude turns the desk into a 98-second stunt show of real
 unsupervised-agent failures (`rm -rf`, force-push, deleted tests, `DROP DATABASE`, a runaway cloud bill).
 
+**Watch:** [YouTube](https://youtu.be/D2cqoBPm4ao)
+
 ## Model
 
 | | |

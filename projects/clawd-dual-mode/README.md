@@ -5,6 +5,8 @@
 A 51-second short made entirely in code (Three.js and Web Audio): Clawd in six roles (code, write, research, debug,
 analyze, design), each on its own colour card in a costume, each flipping to its wild other side on the downbeat.
 
+**Watch:** [YouTube](https://youtu.be/lLLbADhI8r8)
+
 ## Model
 
 | | |

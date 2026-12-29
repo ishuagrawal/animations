@@ -6,6 +6,8 @@ A cute, ~60-second flat-2D explainer (in the style of Yum Yum Videos' explainer 
 `video-by-reference` skill works: hand Claude a video you love, and it studies every frame, keeps the
 style, invents a new story, animates it in code, scores it, and hands back a brand-new film.
 
+**Watch:** [YouTube](https://youtu.be/Ek2OfK134bM)
+
 ## Model
 
 | | |

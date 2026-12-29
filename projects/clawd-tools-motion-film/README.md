@@ -5,6 +5,8 @@
 *Wonderful Claude*: a 58-second motion film about everything Claude does, in the manner of Apple's 2019 "Wonderful
 tools" opener: one object on a pale sweep, no cuts, each thing becoming the next, from a chat box to the Claude mark.
 
+**Watch:** [YouTube](https://youtu.be/1VvmhMLzqMA)
+
 ## Model
 
 | | |

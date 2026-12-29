@@ -6,6 +6,8 @@ Haiku 5.5 hatches into the Claude family alongside Sonnet 5.5 and Opus 5.5, with
 Fable 5.5, is on the way. A ~103-second toy-diorama short, all procedural: Three.js rendering, and a score and sound
 design synthesized from scratch in Node.
 
+**Watch:** [YouTube](https://youtu.be/4zkFZCCEQkg)
+
 ## Model
 
 | | |

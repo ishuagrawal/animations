@@ -6,6 +6,8 @@ The lake is the screen between Claude and its human. Claude's world starts bare 
 paints colour into it, and then they type `/clear`. A wordless one-minute short in the painted-scenery style of the
 anime landscapes in [this reference reel](https://www.youtube.com/watch?v=GpPUa7Red1M).
 
+**Watch:** [YouTube](https://youtu.be/4PZoXSrdg-Y)
+
 ## Model
 
 | | |

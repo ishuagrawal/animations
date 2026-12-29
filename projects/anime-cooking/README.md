@@ -6,6 +6,8 @@ At the end of a rainy shift, a train conductor finds the lights still on in her 
 28-shot hand-drawn-style short (second cut of *Evening Local*), its kitchen rhythm inspired by
 [Ellfie C's ramen montage](https://youtu.be/i5T6Fnbq34c) and its cel shadows by Studio Ghibli's *From Up on Poppy Hill*.
 
+**Watch:** [YouTube](https://youtu.be/uZUAjL9wUDk)
+
 ## Model
 
 | | |

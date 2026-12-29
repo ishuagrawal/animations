@@ -6,6 +6,8 @@ One day in Clawd's life in San Francisco, from the 7 AM alarm through breakfast,
 and a lab full of 2026 news gags, to sunset on the balcony: a 91-second Spider-Verse-style comic-print short
 (Three.js + Web Audio). Fan-made parody; not affiliated with Anthropic.
 
+**Watch:** [YouTube](https://youtu.be/1NSGkLRNF3s)
+
 ## Model
 
 | | |

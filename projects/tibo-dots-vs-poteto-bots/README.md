@@ -6,6 +6,8 @@ Lauren, with her Grok bots and a steaming sweet potato, and Tibo, with his Temu-
 ink-painted mountain for the Spark, until a giant plush Muse steals it and they have to win it back together. A 178 s
 one-take short in the cel-shaded sumi-e-on-washi style of *Ōkami*, every model, texture and sound made in code.
 
+**Watch:** [YouTube](https://youtu.be/kQEwgErasYU)
+
 ## Model
 
 | | |

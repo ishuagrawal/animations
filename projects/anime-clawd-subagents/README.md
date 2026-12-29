@@ -6,6 +6,8 @@ On a hot summer evening on a balcony, Clawd finishes work and spawns three mini 
 and together they make a rainbow kakigōri (Japanese shaved ice) and watch the first fireworks. A 69-second anime short
 (*Clawd's Kakigōri*), made entirely in code: Three.js for the picture, plain-JS DSP for the sound.
 
+**Watch:** [YouTube](https://youtu.be/Z4k8Fz88lcA)
+
 ## Model
 
 | | |

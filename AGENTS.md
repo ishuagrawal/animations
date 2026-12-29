@@ -45,8 +45,10 @@ and labels. Nothing else goes in it.
    frame that shows what the film is about, and describe it in the alt text.
 2. **Title**: the project name in words.
 3. **Premise**: 1–2 lines on what the video is about.
-4. **Model**: the six-row table, then the collapsed token breakdown (rules below).
-5. **Generate the video**: prerequisites and the exact commands (the preview port is optional).
+4. **Watch**: one line linking the film on YouTube, `**Watch:** [YouTube](https://youtu.be/<id>)`. Leave the line out until the
+   film is uploaded, then add it and commit.
+5. **Model**: the six-row table, then the collapsed token breakdown (rules below).
+6. **Generate the video**: prerequisites and the exact commands (the preview port is optional).
 
 ### Template
 
@@ -56,6 +58,8 @@ and labels. Nothing else goes in it.
 # <Project Name In Words>
 
 <1–2 lines: what the video is about.>
+
+**Watch:** [YouTube](https://youtu.be/<id>)
 
 ## Model
 

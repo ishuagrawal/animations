@@ -5,6 +5,8 @@
 One graph, ridden by Clawd: why every request costs more as the context grows, what each auto-compact costs, why total cost
 forms a U across compaction settings, and how the bottom of that U moves with the kinds of requests you make.
 
+**Watch:** [YouTube](https://youtu.be/uLSBPSwfPAc)
+
 ## Model
 
 | | |

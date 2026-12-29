@@ -6,6 +6,8 @@ After a wildfire burns its valley, Claude finds the last glowing seed of its hom
 through a storm, hail and a rockslide to plant it in the only patch of sun. A wordless one-minute 3D short in the
 painterly style of *The Wild Robot*, reworked from `fallen-star-windmill`.
 
+**Watch:** [YouTube](https://youtu.be/xHx1kEnse5g)
+
 ## Model
 
 | | |

@@ -7,6 +7,8 @@ fight cut to Rossini's *William Tell* finale, with every frame drawn by an origi
 write-up (cue sheet, music timing, how the film is built) is in its original repo,
 [ishuagrawal/procedural-anime-duel](https://github.com/ishuagrawal/procedural-anime-duel).
 
+**Watch:** [YouTube](https://youtu.be/1LC7wBgiz4o)
+
 ## Model
 
 | | |

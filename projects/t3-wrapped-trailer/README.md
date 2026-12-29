@@ -6,6 +6,8 @@ A 100-second trailer for T3 Wrapped, the year-in-review for T3 Code: a rocket li
 lights and flies one continuous route through the Wrapped site's own chapters to a personality share card, cut to
 "Neon Reverie" by Top-Flow.
 
+**Watch:** [YouTube](https://youtu.be/oL1JuWHgeIA)
+
 ## Model
 
 | | |

@@ -6,6 +6,8 @@ A faux 90s-anime TV opening: tiny Claude sets out across the codebase land with 
 tool-creatures (Read, WebFetch, Edit, Write, Bash), throws a prompt token that splits into
 parallel subagents, and turns a stadium scoreboard from all-red to all-green.
 
+**Watch:** [YouTube](https://youtu.be/ArxZCn2UvhU)
+
 ## Model
 
 | | |

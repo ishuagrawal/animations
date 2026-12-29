@@ -5,6 +5,8 @@
 A cipher serpent steals Pip, the little star that keeps the city lit, and locks Pip behind RSA-896. A 98-second neon
 comic-book chase in which Clawd goes to get Pip back, and needs two primes to do it.
 
+**Watch:** [YouTube](https://youtu.be/GMofHmuMhMk)
+
 ## Model
 
 | | |
