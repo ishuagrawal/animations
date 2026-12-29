@@ -5,6 +5,8 @@
 What it is like to be flushed: one unbroken point-of-view ride from the toilet bowl down the house drain, through a
 brick sewer and a treatment works, and out onto an estuary at sunrise.
 
+**Watch:** [YouTube](https://youtu.be/JvKoSQYZIMk)
+
 ## Model
 
 | | |
