@@ -1,0 +1,4 @@
+"""python draw5.py SRC.py W H OUT.npy   runs drawing code with D (ImageDraw), im (white RGB picture), W, H, font(name, size), np, random generator r"""
+import sys, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops; S = '/System/Library/Fonts/'
+def font(name, size): return ImageFont.truetype(dict(hand=S+'Supplemental/Bradley Hand Bold.ttf', marker=S+'MarkerFelt.ttc', chalk=S+'Supplemental/Chalkboard.ttc', sans=S+'HelveticaNeue.ttc', serif=S+'Supplemental/Baskerville.ttc', mono=S+'Menlo.ttc')[name], int(size))
+W, H = int(sys.argv[2]), int(sys.argv[3]); im = Image.new('RGB', (W, H), (255, 255, 255)); D = ImageDraw.Draw(im); r = np.random.default_rng(1); g = dict(D=D, im=im, W=W, H=H, font=font, np=np, r=r, Image=Image, ImageDraw=ImageDraw, ImageFilter=ImageFilter, ImageChops=ImageChops); exec(open(sys.argv[1]).read(), g); np.save(sys.argv[4], np.asarray(g['im'].convert('RGB'), np.uint8))

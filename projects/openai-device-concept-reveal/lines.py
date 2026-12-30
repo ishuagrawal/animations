@@ -1,0 +1,28 @@
+"""every spoken line: id, second the file starts, who, words, room, how far away, left-right"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cut
+L = [(i, cut.SAY[i], *q) for i, *q in [
+ ('m1', 'maya', 'Morning, Dot.', 'kitchen', .14, .30),
+ ('o1', 'dot', 'Good morning, Maya.', 'kitchen', 0, 0),
+ ('m2', 'maya', "I'm out of buttermilk. What can I use?", 'kitchen', .12, .30),
+ ('o2', 'dot', 'Milk with a squeeze of lemon.', 'kitchen', 0, 0),
+ ('d1', 'dan', 'Hey Dot, what do I have today?', 'laundry', .10, -.30),
+ ('o3', 'dot', 'Dinner with your parents at six.', 'laundry', 0, 0),
+ ('d2', 'dan', "Oh, that's tonight.", 'laundry', .08, -.30),
+ ('d3', 'dan', 'Can this shirt go in the dryer?', 'laundry', .15, -.35),
+ ('o4', 'dot', 'No, the label says hang dry.', 'laundry', 0, 0),
+ ('m3', 'maya', 'Does this bookcase look right?', 'living', .20, .25),
+ ('o5', 'dot', 'Almost. The middle shelf is backwards.', 'living', 0, 0),
+ ('m4', 'maya', 'Do I have to take it all apart?', 'living', .20, .25),
+ ('o6', 'dot', 'No, just that shelf. Four screws.', 'living', 0, 0),
+ ('p1', 'maya', 'What am I doing wrong?', 'piano', 0, 0.12),
+ ('q1', 'dot', 'That fourth note is C sharp, not C.', 'piano', 0, 0),
+ ('q4', 'dot', 'Move your finger right, to the black key next to it.', 'piano', 0, 0),
+ ('p3', 'maya', 'This one?', 'piano', 0, 0.12),
+ ('q5', 'dot', "That's it. Try it again.", 'piano', 0, 0),
+ ('p2', 'maya', 'Finally!', 'piano', 0, 0.12),
+ ('q3', 'dot', 'That was beautiful.', 'piano', 0, 0),
+ ('d5', 'dan', 'Dot, play something from when Dad was twenty.', 'dining', .20, -.25),
+ ('o8', 'dot', "Here's some disco from 1978.", 'dining', 0, 0),
+ ('r1', 'ray', 'Turn it up!', 'dining', .25, .35),
+ ('m7', 'maya', 'Night, Dot.', 'dining', .16, .25),
+]]
