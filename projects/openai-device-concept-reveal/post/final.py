@@ -37,8 +37,8 @@ def pic(n, f):
     if n == 'pov': im = focus(im, f)
     if n == 'open' and t < 12.3: im = np.maximum(im-.0011*min(1., (12.3-t)/.6), 0)
     if n == 'end' and 121.6 < t < 123.3:                                                              # a drop on the table must not flash as the moon passes over it
-        loc, r_, u_, f_ = ending.basis(t); q = np.array([13.31, 13.6, 0.])-loc; z = q@f_; x_, y_ = (.5+q@r_/z*ending.LENS/36)*W, H/2-q@u_/z*ending.LENS/36*W
-        if -30 < x_ < W+30 and -30 < y_ < H+30: k_ = W/1920; x0, x1, y0, y1 = int(max(0, x_-70*k_)), int(min(W, x_+70*k_)), int(max(0, y_-50*k_)), int(min(H, y_+50*k_)); P = np.array(im[y0:y1, x0:x1]); yy, xx = np.mgrid[y0:y1, x0:x1]; m_ = np.clip(1.6-np.hypot((xx-x_)/(30*k_), (yy-y_)/(20*k_)), 0, 1)[..., None]; md = np.median(P.reshape(-1, 3), 0); im = np.array(im); im[y0:y1, x0:x1] = P*(1-m_)+(P-P+cv2.GaussianBlur(np.clip(P, md*.55, md*1.6), (0, 0), 6*k_))*m_
+        loc, r_, u_, f_ = ending.basis(t); q = np.array([13.31, 13.6, 0.])-loc; z = q@f_; x_, y_ = (.5+q@r_/z*ending.LENS/36)*W, H/2-q@u_/z*ending.LENS/36*W; k_ = W/1920
+        if -30*k_ < x_ < W+30*k_ and -30*k_ < y_ < H+30*k_: x0, x1, y0, y1 = int(max(0, x_-70*k_)), int(min(W, x_+70*k_)), int(max(0, y_-50*k_)), int(min(H, y_+50*k_)); P = np.array(im[y0:y1, x0:x1]); yy, xx = np.mgrid[y0:y1, x0:x1]; m_ = np.clip(1.6-np.hypot((xx-x_)/(30*k_), (yy-y_)/(20*k_)), 0, 1)[..., None]; md = np.median(P.reshape(-1, 3), 0); im = np.array(im); im[y0:y1, x0:x1] = P*(1-m_)+(P-P+cv2.GaussianBlur(np.clip(P, md*.55, md*1.6), (0, 0), 6*k_))*m_
     if n == 'end' and t > cut.TOP-.6: im = np.maximum(im-.0040*min(1., (t-cut.TOP+.6)/.9), 0)
     return np.asarray(grade(im, ev=EV.get(n, .35)+k.get('ev', 0), contrast=k.get('contrast', 1.20), sat=k.get('sat', 1.06), vig=.10, bl=k.get('bl', .055), grain=.0045, seed=f), np.float32).copy()
 # ------------------------------------------------------------------ the room is a picture in the glass of the eye
